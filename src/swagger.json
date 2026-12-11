@@ -617,6 +617,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "name"
+                  },
                   "text": {
                     "type": "string",
                     "example": "text"
@@ -624,6 +628,30 @@
                   "authorId": {
                     "type": "string",
                     "example": "5115a38e-d379-467e-a28d-fa81cf8165fe"
+                  },
+                  "interests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "5115a38e-d379-467e-a28d-fa81cf8165fe",
+                      "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
+                    ]
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2022-11-30T17:38:11.613Z"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2032-11-30T17:38:11.613Z"
+                  },
+                  "status": {
+                    "type": "boolean",
+                    "example": true
                   }
                 }
               }
