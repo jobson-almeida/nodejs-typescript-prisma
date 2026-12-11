@@ -4,14 +4,19 @@
     "module": "commonjs",
     "allowJs": true,
     "outDir": "./dist",
-    "rootDirs": ["./src", "./tests"],
+    "rootDirs": [
+      "./src",
+      "./tests"
+    ],
     "strict": true,
     "strictPropertyInitialization": false,
-    "moduleResolution": "node",
-    "baseUrl": "./src",
     "paths": {
-      "@/*": ["*"],
-      "@/tests/*": ["../tests/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@/tests/*": [
+        "../tests/*"
+      ]
     },
     "allowSyntheticDefaultImports": true,
     "declaration": true,
@@ -22,8 +27,15 @@
     "emitDecoratorMetadata": true,
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": true,
-    "typeRoots": ["node_modules/@types"],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
   },
-  "include": ["src/**/*", "tests"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*",
+    "tests"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }
