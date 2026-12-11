@@ -1,77 +1,107 @@
-## Description
+# API REST com Node.js, TypeScript, Prisma e Clean Architecture
 
-Estudo Nodejs, Typescript e Prisma com práticas de Clean Architecture  
-&nbsp;
+API REST para estudo de Node.js, TypeScript e Prisma, organizada com princípios de Clean Architecture. O projeto disponibiliza operações de cadastro, consulta, atualização e exclusão para interesses, usuários, posts e campanhas, com persistência em PostgreSQL e documentação interativa em Swagger.
 
-### Linguagens e Ferramentas 
+## Funcionalidades
 
-<p>
-  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" title="javascript" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.prisma.io/" target="_blank" rel="noreferrer">
-    <img src="https://cdn.worldvectorlogo.com/logos/prisma-3.svg" alt="prisma" title="prisma" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.postgresql.org/" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-plain.svg" alt="postgres" title="postgres" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.docker.com/" target="_blank" rel="noreferrer">
-    <img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" alt="docker" title="docker" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://vitest.dev" target="_blank" rel="noreferrer">
-    <img src="https://vitest.dev/logo.svg" alt="vitest" title="vitest" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://nodejs.org" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original.svg" alt="nodejs" title="nodejs" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.typescriptlang.org/" target="_blank" rel="noreferrer">
-    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/typescript/typescript-original.svg" alt="typescript" title="typescript" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.swagger.io/" target="_blank" rel="noreferrer">
-    <img src="https://www.svgrepo.com/show/374111/swagger.svg" alt="swagger" title="swagger" width="40" height="40" />
-  </a>
-  &nbsp;
-  <a href="https://www.npmjs.com/" target="_blank" rel="noreferrer">
-    <img src="https://cdn.worldvectorlogo.com/logos/npm-2.svg" alt="npm" title="npm" width="100" height="40" />
-  </a>
-</p>
+- CRUD de interesses, usuários, posts e campanhas.
+- Persistência de dados com Prisma ORM e PostgreSQL.
+- Validação de regras de negócio nas camadas de aplicação e domínio.
+- Relações entre usuários, interesses, posts e campanhas.
+- Documentação interativa da API com Swagger UI.
+- Testes de integração com Vitest.
+- Ambiente de desenvolvimento containerizado com Docker Compose.
 
- 
-&nbsp;
+## Tecnologias
 
-### Instalação e execução do projeto
+- Node.js 24
+- TypeScript 5
+- Express 5
+- Prisma 6
+- PostgreSQL
+- Vitest 3
+- Swagger UI
+- Docker e Docker Compose
 
-```dosini
-docker compose up
+## Pré-requisitos
+
+- Docker
+- Docker Compose
+
+O ambiente de desenvolvimento já inclui a configuração do banco de dados. Não é necessário criar um arquivo `.env` para executar o projeto com Docker Compose.
+
+## Executar localmente
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose up --build
 ```
 
-&nbsp;
+O Compose:
 
-### Execução dos testes
+- cria a aplicação e o banco PostgreSQL;
+- aplica as migrações do Prisma;
+- inicia a API na porta `3000` do container;
+- disponibiliza a API em `http://localhost:4000`.
 
-```dosini
-docker compose exec application bash
-npm run test
+Para interromper os serviços, pressione `Ctrl+C` no terminal onde o Compose está em execução e, em seguida, execute:
+
+```bash
+docker compose down
 ```
 
-&nbsp;
+Os dados do PostgreSQL são armazenados no diretório `postgres/` e permanecem disponíveis após reiniciar os serviços.
 
-### Documentação da API
+## Documentação da API
 
-```dosini
+A documentação interativa está disponível em:
+
+```text
 http://localhost:4000/api-docs
 ```
 
-&nbsp;
-&nbsp;
+A API disponibiliza os seguintes recursos:
 
----
+| Recurso | Endpoints |
+| --- | --- |
+| Interesses | `GET /interests`, `POST /interests`, `GET /interests/:unique`, `PUT /interests/:unique`, `DELETE /interests/:id` |
+| Usuários | `GET /users`, `POST /users`, `GET /users/:unique`, `PUT /users/:id`, `DELETE /users/:id` |
+| Posts | `GET /posts`, `POST /posts`, `GET /posts/:id`, `PUT /posts/:id`, `DELETE /posts/:id` |
+| Campanhas | `GET /campaigns`, `POST /campaigns`, `GET /campaigns/:id`, `PUT /campaigns/:id`, `DELETE /campaigns/:id` |
 
-developed by Jobson Almeida
+Os formatos de entrada e saída de cada rota estão descritos no Swagger UI.
+
+## Executar os testes
+
+Com os serviços em execução, acesse o container da aplicação:
+
+```bash
+docker compose exec application bash
+```
+
+Em seguida, execute:
+
+```bash
+npm test
+```
+
+Os testes são executados com Vitest e cobrem os casos de integração dos repositórios.
+
+## Estrutura do projeto
+
+```text
+src/
+├── application/       # Casos de uso da aplicação
+├── domain/            # Entidades, regras e contratos do domínio
+├── infra/             # Express, Prisma, controllers e adaptadores
+├── index.ts           # Inicialização da aplicação
+└── swagger.json       # Especificação OpenAPI
+prisma/
+└── schema.prisma      # Modelos e configuração do banco
+tests/                 # Testes de integração
+```
+
+## Autor
+
+Desenvolvido por [Jobson Almeida](https://github.com/jobson-almeida).
