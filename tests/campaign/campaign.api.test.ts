@@ -1,153 +1,156 @@
 import axios from "axios"
-import { randomUUID } from "crypto";
-import { describe, test, expect, beforeAll, afterAll } from "vitest"
+import { randomUUID } from "crypto"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-describe("Campaign api", () => {
-  let id = ""
-  let idInterest = ""
+const apiUrl = process.env.API_URL ?? "http://localhost:3000"
 
-  const now = new Date(Date.now())
-  const numberOfMlSeconds = now.getTime();
-  const addMlSeconds = (1 * 60) * 1000;
-  const after = new Date(numberOfMlSeconds + addMlSeconds);
+type CampaignResponse = {
+  id: string
+  name: string
+  text: string
+  interests: string[]
+  startTime: string
+  endTime: string
+  status: boolean
+}
+
+describe("Campaign API", () => {
+  let campaignId = ""
+  let interestId = ""
+
+  const interestName = `interest ${randomUUID()}`
+  const campaignName = `campaign ${randomUUID()}`
+  const campaignText = `text ${randomUUID()}`
+  const startTime = new Date()
+  const endTime = new Date(startTime.getTime() + 60_000)
+
+  async function getCampaignByName(): Promise<CampaignResponse | undefined> {
+    const response = await axios.get<CampaignResponse[]>(`${apiUrl}/campaigns`)
+    return response.data.find((campaign) => campaign.name === campaignName)
+  }
+
+  async function deleteCampaign(id: string): Promise<void> {
+    await axios.delete(`${apiUrl}/campaigns/${id}`, {
+      validateStatus: (status) => status === 204 || status === 404,
+    })
+  }
 
   beforeAll(async () => {
-    await axios({
-      url: "http://localhost:3000/interests/",
-      method: "post",
-      responseType: "json",
-      data: {
-        name: `name ${randomUUID()}`,
-        active: true
-      },
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
+    await axios.post(`${apiUrl}/interests`, {
+      name: interestName,
+      active: true,
     })
- 
-    const responseInterest = await axios({
-      url: "http://localhost:3000/interests/",
-      method: "get",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
-    const [interest] = responseInterest.data
-    idInterest = interest.id
+
+    const response = await axios.get(`${apiUrl}/interests/${encodeURIComponent(interestName)}`)
+    interestId = response.data.id
   })
 
-  test('Should create an campaign', async () => {
-    const response = await axios({
-      url: "http://localhost:3000/campaigns/",
-      method: "post",
-      responseType: "json",
-      data: {
-        name: `name ${randomUUID()}`,
-        text: `text ${randomUUID()}`,
-        interests: [`${idInterest}`],
-        startTime: now,
-        endTime: after,
-        status: true,
-      },
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })     
+  test("creates a campaign", async () => {
+    const response = await axios.post(`${apiUrl}/campaigns`, {
+      name: campaignName,
+      text: campaignText,
+      interests: [interestId],
+      startTime,
+      endTime,
+      status: true,
+    })
+
     expect(response.status).toBe(201)
+
+    const campaign = await getCampaignByName()
+    if (!campaign) {
+      throw new Error("Campaign created by the test was not found")
+    }
+    campaignId = campaign.id
+
+    expect(campaign).toMatchObject({
+      name: campaignName,
+      text: campaignText,
+      interests: [interestId],
+      status: true,
+    })
+    expect(Date.parse(campaign.startTime)).not.toBeNaN()
+    expect(Date.parse(campaign.endTime)).not.toBeNaN()
   })
 
-  test('Should get campaigns', async () => {
-    const response = await axios({
-      url: "http://localhost:3000/campaigns/",
-      method: "get",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
-    const [campaign] = response.data
-    id = campaign.id
- 
-    expect(response).not.toBeNull()
-    expect(response.data).toHaveLength(1)
-    expect(campaign.name).toEqual(expect.stringContaining("name"))
-    expect(campaign.text).toEqual(expect.stringContaining("text"))
-    expect(campaign.interests).toBeInstanceOf(Array)
-    expect(campaign.interests).toHaveLength(1)
-    expect(new Date(campaign.startTime)).toBeInstanceOf(Date)
-    expect(new Date(campaign.endTime)).toBeInstanceOf(Date)
-    expect(campaign.status).toBeTruthy()
-    expect(response.status).toBe(200)
-  });
+  test("lists campaigns", async () => {
+    const response = await axios.get<CampaignResponse[]>(`${apiUrl}/campaigns`)
+    const campaign = response.data.find((item) => item.id === campaignId)
 
-  test('Should get an campaign from id', async () => {
-    const response = await axios({
-      url: `http://localhost:3000/campaigns/${id}`,
-      method: "get",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
     expect(response.status).toBe(200)
-  });
+    expect(campaign).toBeDefined()
+    expect(campaign?.name).toBe(campaignName)
+  })
 
-  test('Should not get an campaign from id', async () => {
-    const response = await axios({
-      url: `http://localhost:3000/campaigns/1`,
-      method: "get",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 400 && status <= 500;
-      },
+  test("gets a campaign by id", async () => {
+    const response = await axios.get<CampaignResponse>(`${apiUrl}/campaigns/${campaignId}`)
+
+    expect(response.status).toBe(200)
+    expect(response.data.id).toBe(campaignId)
+  })
+
+  test("returns 404 for an unknown campaign id", async () => {
+    const response = await axios.get(`${apiUrl}/campaigns/1`, {
+      validateStatus: (status) => status === 404,
     })
+
     expect(response.status).toBe(404)
-  });
-
-  test('Should update an campaign', async () => {
-     const response = await axios({ 
-      url: `http://localhost:3000/campaigns/${id}`,
-      method: "put",
-      responseType: "json",
-      data: {
-        name: `name ${randomUUID()}`,
-        text: `text ${randomUUID()}`,
-        interests: [`${idInterest}`],
-        startTime: now,
-        endTime: after,
-        status: true,
-      },
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
-   expect(response.status).toBe(204)
-  });
-
-  test('Should delete am campaign', async () => {
-    const responseCampaign = await axios({
-      url: `http://localhost:3000/campaigns/${id}`,
-      method: "delete",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
-    expect(responseCampaign.status).toBe(204)
-  });
-  
-  afterAll(async()=>{
-    const removeInterest = await axios({
-      url: `http://localhost:3000/interests/${idInterest}`,
-      method: "delete",
-      responseType: "json",
-      validateStatus: function (status) {
-        return status >= 200 && status < 299;
-      },
-    })
-    expect(removeInterest.status).toBe(204)
   })
 
-});
+  test("updates a campaign", async () => {
+    const updatedName = `updated campaign ${randomUUID()}`
+    const updatedText = `updated text ${randomUUID()}`
 
+    const response = await axios.put(`${apiUrl}/campaigns/${campaignId}`, {
+      name: updatedName,
+      text: updatedText,
+      interests: [interestId],
+      startTime,
+      endTime,
+      status: false,
+    })
+
+    expect(response.status).toBe(204)
+
+    const updatedCampaign = await axios.get<CampaignResponse>(
+      `${apiUrl}/campaigns/${campaignId}`,
+    )
+    expect(updatedCampaign.data).toMatchObject({
+      name: updatedName,
+      text: updatedText,
+      interests: [interestId],
+      status: false,
+    })
+  })
+
+  test("deletes a campaign", async () => {
+    const response = await axios.delete(`${apiUrl}/campaigns/${campaignId}`)
+
+    expect(response.status).toBe(204)
+
+    await expect(
+      axios.get(`${apiUrl}/campaigns/${campaignId}`),
+    ).rejects.toMatchObject({
+      response: {
+        status: 404,
+      },
+    })
+  })
+
+  afterAll(async () => {
+    if (campaignId) {
+      await deleteCampaign(campaignId)
+    } else {
+      const campaign = await getCampaignByName()
+      if (campaign) {
+        await deleteCampaign(campaign.id)
+      }
+    }
+
+    if (interestId) {
+      await axios.delete(`${apiUrl}/interests/${interestId}`, {
+        validateStatus: (status) => status === 204 || status === 404,
+      })
+    }
+  })
+})
