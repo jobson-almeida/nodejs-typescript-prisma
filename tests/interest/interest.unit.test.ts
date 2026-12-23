@@ -1,13 +1,12 @@
 import InvalidObjectError from "@/domain/entities/errors/invalid-object"
 import Interest from "@/domain/entities/interest"
-import PrismaClientAdapter from "@/infra/database/prisma-client-adapter"
 import { randomUUID } from "crypto"
 import { describe, test, expect } from "vitest"
 
 describe("Interest unit", () => {
   test("Should create interest unit", () => {
     const input = {
-      name: `interest ${randomUUID()}`,
+      name: `interest${randomUUID().replaceAll("-", "")}`,
       active: true
     }
     const interest = Interest.create(input.name, input.active)

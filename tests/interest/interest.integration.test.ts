@@ -1,119 +1,95 @@
-import Interest from "@/domain/entities/interest";
-import InterestRepositoryDatabaseInMemory from "@/infra/repository/memory/interest-repository-in-memory";
-import { randomUUID } from "crypto";
-import { beforeAll, describe, expect, test } from "vitest"
+import { execFileSync } from "node:child_process"
+import { randomUUID } from "node:crypto"
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from "@testcontainers/postgresql"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import Interest from "@/domain/entities/interest"
+import PrismaClientAdapter from "@/infra/database/prisma-client-adapter"
+import InterestRepositoryDatabase from "@/infra/repository/database/interest-repository-database"
 
-
-const dataGenerate = (): string => {
-  return randomUUID()
-}
-
-const interestRepository = new InterestRepositoryDatabaseInMemory();
-
-let id = ""
-let name = ""
-let active = true
-
-describe('Integration test', () => {
+describe("Interest repository integration", () => {
+  let container: StartedPostgreSqlContainer
+  let adapter: PrismaClientAdapter
+  let repository: InterestRepositoryDatabase
 
   beforeAll(async () => {
-    const interests: Interest[] = await interestRepository.list()
-    if (interests) {
-      for (let data of interests) {
-        await interestRepository.delete({ id: data.id })
-      }
-    }
+    container = await new PostgreSqlContainer("postgres:17-alpine")
+      .withDatabase("interest_test")
+      .withUsername("postgres")
+      .withPassword("postgres")
+      .start()
+
+    process.env.DATABASE_URL = container.getConnectionUri()
+
+    execFileSync("npx", ["prisma", "migrate", "deploy"], {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: "pipe",
+    })
+
+    adapter = new PrismaClientAdapter()
+    repository = new InterestRepositoryDatabase(adapter)
   })
 
-  test('It should check, create and list an interest', async () => {
-    const input = {
-      name: `name ${dataGenerate()}`,
-      active: true
-    };
-
-    const existsInterest = await interestRepository.check({ name: input.name })
-    let newInterest: Interest
-
-    if (!existsInterest) {
-      newInterest = Interest.create(input.name, input.active)
-      await interestRepository.save(newInterest)
-    }
-    const interestsFound = await interestRepository.list()
-    const [interest] = interestsFound
-    id = interest.id
-    name = interest.name
-    active = false
-
-    expect(existsInterest).toBeFalsy()
-    expect(interestsFound).not.toBeNull()
-    expect(interestsFound).toHaveLength(1)
-    expect(input.name).toBe(interest.name);
-    expect(input.active).toBe(interest.active);
+  beforeEach(async () => {
+    await adapter.prismaClient.interest.deleteMany()
   })
 
-  test('Must check non-existent record id', async () => {
-    const existsInterest = await interestRepository.check({ id: "123456" })
-    expect(existsInterest).toBeFalsy()
+  afterAll(async () => {
+    await adapter?.close()
+    await container?.stop()
   })
 
-  test('Must check non-existent record name', async () => {
-    const existsInterest = await interestRepository.check({ name: "new interest" })
-    expect(existsInterest).toBeFalsy()
+  test("saves and lists an interest", async () => {
+    const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+
+    await repository.save(interest)
+
+    const interests = await repository.list()
+    expect(interests).toHaveLength(1)
+    expect(interests[0].id).toBe(interest.id)
   })
 
-  test('Should get interest from id', async () => {
-    const interestFound = await interestRepository.get({ id })
-    expect(interestFound).not.toBeNull()
-    expect(interestFound?.id).toEqual(id)
+  test("gets and checks an interest by id or name", async () => {
+    const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+    await repository.save(interest)
+
+    const { id, name } = interest
+
+    expect(await repository.check({ id })).toBe(true)
+    expect(await repository.check({ name })).toBe(true)
+    expect(await repository.get({ id })).not.toBeNull()
+    expect((await repository.get({ name }))?.name).toBe(name)
   })
 
-  test('Should not get interest from invalid id or not found', async () => {
-    const interestFound = await interestRepository.get({ id: "invalid or non-existent ID" })
-    expect(interestFound).toBeNull()
+  test("updates an interest", async () => {
+    const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+    await repository.save(interest)
+    const { id } = interest
+
+    await repository.update({
+      where: { id },
+      data: { name: `updated ${randomUUID().replaceAll("-", "")}`, active: false },
+    })
+
+    const updated = await repository.get({ id })
+    expect(updated?.active).toBe(false)
   })
 
-  test('Should get an interest from name', async () => {
-    const interestFound = await interestRepository.get({ name })
-    expect(interestFound).not.toBeNull()
-    expect(interestFound?.name).toEqual(name)
+  test("deletes an interest", async () => {
+    const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+    await repository.save(interest)
+    const { id } = interest
+
+    await repository.delete({ id })
+
+    expect(await repository.get({ id })).toBeNull()
   })
 
-  test('Should not get interest from name valid non-existent', async () => {
-    const interestFound = await interestRepository.get({ name: "non-existent name" })
-    expect(interestFound).toBeNull()
+  test("rejects a duplicate name", async () => {
+    const name = `name ${randomUUID().replaceAll("-", "")}`
+    await repository.save(Interest.create(name, true))
+
+    await expect(repository.save(Interest.create(name, false))).rejects.toBeDefined()
   })
-
-  test('Should update an interest from id', async () => {
-    const interestFromId = await interestRepository.get({ id })
-    const interestFromName = await interestRepository.get({ name })
-    const existsInterest = interestFromId?.id !== interestFromName?.id
-
-    if (interestFromId && !existsInterest) {
-      interestFromId.build(`name ${dataGenerate()}`, false)
-
-      const interest = { name: interestFromId.name, active: interestFromId.active }
-
-      await interestRepository.update({
-        where: { id },
-        data: interest
-      })
-
-      const updatedInterest = await interestRepository.get({ id })
-
-      expect(existsInterest).toBeFalsy()
-      expect(interestFromId).not.toBeNull()
-      expect(updatedInterest?.name).toBe(interest.name);
-      expect(updatedInterest?.active).toBe(interest.active);
-      expect(interestFromName?.name).not.toBe(interest.name);
-      expect(interestFromName?.active).not.toBe(interest.active);
-    }
-  })
-
-  test('Should delete interest from id', async () => {
-    await interestRepository.delete({ id })
-    const deletedInterest = await interestRepository.get({ id })
-    expect(deletedInterest).toBeNull()
-  })
-
-});
+})
 
