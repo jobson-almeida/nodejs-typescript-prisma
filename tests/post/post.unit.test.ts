@@ -11,7 +11,7 @@ describe("Post unit", () => {
 
     test("Should create post", () => {
         const input = {
-            text: `text ${randomUUID()}`,
+            text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: `${randomUUID()}`
         }
 
@@ -27,7 +27,7 @@ describe("Post unit", () => {
 
     test("Should update post", () => {
         const input = {
-            text: `text ${randomUUID()}`,
+            text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: `${randomUUID()}`
         }
 
@@ -45,13 +45,13 @@ describe("Post unit", () => {
         expect(() => Post.create(input.text, input.authorId)).toThrow(new InvalidObjectError("Invalid text field content: set a text"))
     })
 
-    test.skip("Should not create post from empty authorId", () => {
+    test("Should not create post from empty authorId", () => {
         const input = {
-            text: `text ${randomUUID()}`,
+            text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: ""
         }
 
-        expect(() => Post.create(input.text, input.authorId)).toThrow(new InvalidUUIDError("Invalid author field content: set a valid author"))
+        expect(() => Post.create(input.text, input.authorId)).toThrow(new InvalidUUIDError("Invalid author id"))
     })
 
 })
