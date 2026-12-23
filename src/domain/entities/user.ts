@@ -13,13 +13,12 @@ type Post = {
 }
 
 export default class User {
-
   name: string
   email: string
   interests: string[]
   posts: Post[]
-  createdAt: Date
-  updatedAt: Date
+  createdAt?: Date
+  updatedAt?: Date
 
   private validate(name: string, email: string, interests: string[]) {
     if (!Util.validateString(name)) {
@@ -56,15 +55,15 @@ export default class User {
       this.name = name
       this.email = email
       this.interests = interests
-      this.createdAt = createdAt!
-      this.updatedAt = updatedAt!
+      this.createdAt = createdAt
+      this.updatedAt = updatedAt
     } else {
       this.name = name
       this.email = email
       this.interests = interests
-      this.posts = posts!
-      this.createdAt = createdAt!
-      this.updatedAt = updatedAt!
+      this.posts = posts
+      this.createdAt = createdAt
+      this.updatedAt = updatedAt
     }
   }
 
