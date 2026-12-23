@@ -37,39 +37,28 @@ export default class CheckParams {
 
         if (unique) {
             if (unique.includes("@")) {
-                console.log("unique email")
                 if (!Util.validateEmail(unique)) {
-                    console.log("email")
                     throw new InvalidEmailError()
                 }
-                console.log("unique email")
                 return { email: unique }
             }
 
             if (!unique.includes("-")) {
-                console.log("unique first name")
                 if (entity === "interest" && !Util.validateString(unique)) {
-                    console.log("unique first name")
                     throw new InvalidObjectError("Invalid " + entity + " name")
                 }
-                console.log("unique first name")
                 return { name: unique }
             }
             if (entity !== "interest" && !["-", " "].some((r) => unique.includes(r))) {
-                console.log("unique name")
                 if (!Util.validateString(unique)) {
-                    console.log("unique name")
                     throw new InvalidObjectError("Invalid " + entity + " name")
                 }
-                console.log("unique name")
                 return { name: unique }
             }
 
             if (Util.validateUUID(unique)) {
-                console.log("unique id")
                 return { id: unique }
             }
-            console.log("unique id")
             throw new InvalidUUIDError("Invalid " + entity + " id")
         }
 
