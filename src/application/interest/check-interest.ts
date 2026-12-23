@@ -1,10 +1,7 @@
+import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid"
+import Util from "@/domain/entities/util"
 import RepositoryFactory from "@/domain/factory/repository-factory"
-import InterestRepository from "@/domain/repository/interest-repository"
-
-type WhereUniqueInput = {
-  id?: string
-  name?: string
-}
+import InterestRepository, { InterestWhereUniqueInput } from "@/domain/repository/interest-repository"
 
 export default class CheckInterest {
   interestRepository: InterestRepository
@@ -13,7 +10,11 @@ export default class CheckInterest {
     this.interestRepository = this.repositoryFactory.createInterestRepository()
   }
 
-  async execute(where: WhereUniqueInput): Promise<boolean> {
-    return await this.interestRepository.check(where)
+  async execute(where: InterestWhereUniqueInput): Promise<boolean> {
+    if (where.id && !Util.validateUUID(where.id)) {
+      throw new InvalidUUIDError("Invalid interest id")
+    }
+    const interestFound = await this.interestRepository.check(where)
+    return interestFound ? true : false
   }
 }

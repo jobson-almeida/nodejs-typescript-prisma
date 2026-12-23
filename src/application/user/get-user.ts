@@ -2,6 +2,8 @@ import User from "@/domain/entities/user";
 import RepositoryFactory from "@/domain/factory/repository-factory";
 import UserRepository from "@/domain/repository/user-repository"
 import NotFoundError from "@/infra/http/errors/not-found-error";
+import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
+import Util from "@/domain/entities/util";
 
 type Output = {
   id: string,
@@ -31,8 +33,11 @@ export default class GetUser {
   }
 
   async execute(where: WhereUniqueInput): Promise<Output | null> {
-    const userFound = await this.userRepository.get(where)
+    // if (where.id && !Util.validateUUID(where.id)) {
+    //   throw new InvalidUUIDError("Invalid user id....")
+    // }
 
+    const userFound = await this.userRepository.get(where)
     if (!userFound) throw new NotFoundError("User not found")
     const user: User = new User(
       userFound.id,

@@ -1,6 +1,6 @@
 import Interest from "@/domain/entities/interest"
 import RepositoryFactory from "@/domain/factory/repository-factory"
-import InterestRepository from "@/domain/repository/interest-repository"
+import InterestRepository, { InterestWhereUniqueInput } from "@/domain/repository/interest-repository"
 import NotFoundError from "@/infra/http/errors/not-found-error"
 
 type Output = {
@@ -11,22 +11,17 @@ type Output = {
   updatedAt?: Date
 }
 
-type WhereUniqueInput = {
-  id?: string
-  name?: string
-}
-
 export default class GetInterest {
   interestRepository: InterestRepository
 
   constructor(readonly repositoryFactory: RepositoryFactory) {
     this.interestRepository = this.repositoryFactory.createInterestRepository()
   }
-  
-  async execute(where: WhereUniqueInput): Promise<Output | null> {    
+
+  async execute(where: InterestWhereUniqueInput): Promise<Output | null> {
     const interestFound = await this.interestRepository.get(where)
     if (!interestFound) throw new NotFoundError('Interest not found')
-    const interest:Interest = new Interest(interestFound.id, interestFound.name, interestFound.active, interestFound.createdAt, interestFound.updatedAt)
+    const interest: Interest = new Interest(interestFound.id, interestFound.name, interestFound.active, interestFound.createdAt, interestFound.updatedAt)
 
     return {
       id: interest.id,
