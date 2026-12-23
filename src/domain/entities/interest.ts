@@ -5,8 +5,8 @@ import { randomUUID } from "crypto";
 export default class Interest {
   name: string;
   active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 
   private validate(name: string, active: boolean) {
     if (!Util.validateString(name)) throw new InvalidObjectError("Invalid name field content: review name format")
@@ -24,8 +24,8 @@ export default class Interest {
 
     this.name = name.trim()
     this.active = active
-    this.createdAt = createdAt!
-    this.updatedAt = updatedAt!
+    this.createdAt = createdAt
+    this.updatedAt = updatedAt
   }
 
   static create(name: string, active: boolean) {
