@@ -4,7 +4,7 @@ services:
     ports:
       - 4000:3000
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@database:5432/database01?schema=public
+      DATABASE_URL: ${DATABASE_URL}
     volumes:
       - .:/home/node/application
     depends_on:
