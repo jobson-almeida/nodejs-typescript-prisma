@@ -6,16 +6,16 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 describe("API test using axios", () => {
     let id = ""
     let name = ""
-    let email = ""
+    const email = `user_${randomUUID().replaceAll("-", "")}@email.com`
     let idInterest = ""
 
     beforeAll(async () => {
         await axios({
-            url: "http://localhost:3000/interests/",
+            url: "http://localhost:4000/interests/",
             method: "post",
             responseType: "json",
             data: {
-                name: `name ${randomUUID()}`,
+                name: `name${randomUUID().replaceAll("-", "")}`,
                 active: true
             },
             validateStatus: function (status) {
@@ -24,7 +24,7 @@ describe("API test using axios", () => {
         })
 
         const responseInterest = await axios({
-            url: "http://localhost:3000/interests/",
+            url: "http://localhost:4000/interests/",
             method: "get",
             responseType: "json",
             validateStatus: function (status) {
@@ -39,11 +39,11 @@ describe("API test using axios", () => {
 
     test('Should create an user', async () => {
         const response = await axios({
-            url: "http://localhost:3000/users/",
+            url: "http://localhost:4000/users/",
             method: "post",
             data: {
-                name: `name ${randomUUID()}`,
-                email: "user@email.com",
+                name: `name${randomUUID().replaceAll("-", "")}`,
+                email,
                 interests: [`${idInterest}`]
             },
             validateStatus: function (status) {
@@ -55,23 +55,23 @@ describe("API test using axios", () => {
 
     test('Should get users', async () => {
         const response = await axios({
-            url: "http://localhost:3000/users/",
+            url: "http://localhost:4000/users/",
             method: "get",
             responseType: "json",
             validateStatus: function (status) {
                 return status >= 200 && status < 299;
             },
         })
-        const [user] = response.data
+        const user = response.data.find((item: { email: string }) => item.email === email)
+        if (!user) throw new Error("User created by the test was not found")
         id = user.id
-        email = user.email
         name = user.name
         expect(response.status).toBe(200)
     })
 
     test('Should get an user from id', async () => {
         const response = await axios({
-            url: `http://localhost:3000/users/${id}`,
+            url: `http://localhost:4000/users/${id}`,
             method: "get",
             responseType: "json",
             validateStatus: function (status) {
@@ -83,7 +83,7 @@ describe("API test using axios", () => {
 
     test('Should not get user from id', async () => {
         const response = await axios({
-            url: `http://localhost:3000/users/${randomUUID()}`,
+            url: `http://localhost:4000/users/${randomUUID()}`,
             method: "get",
             responseType: "json",
             validateStatus: function (status) {
@@ -91,11 +91,11 @@ describe("API test using axios", () => {
             },
         })
         expect(response.status).toBe(404)
-    }) 
+    })
 
     test('Should get an user from email', async () => {
         const response = await axios({
-            url: `http://localhost:3000/users/${email}`,
+            url: `http://localhost:4000/users/${email}`,
             method: "get",
             responseType: "json",
             validateStatus: function (status) {
@@ -107,11 +107,11 @@ describe("API test using axios", () => {
 
     test('Should update an user', async () => {
         const response = await axios({
-            url: `http://localhost:3000/users/${id}`,
+            url: `http://localhost:4000/users/${id}`,
             method: "put",
             data: {
-                name: `name ${randomUUID()}`,
-                email: "user@email.com",
+                name: `name${randomUUID().replaceAll("-", "")}`,
+                email,
                 interests: [`${idInterest}`]
             },
             validateStatus: function (status) {
@@ -123,7 +123,7 @@ describe("API test using axios", () => {
 
     test('Should delete an user from id', async () => {
         const responseUser = await axios({
-            url: `http://localhost:3000/users/${id}`,
+            url: `http://localhost:4000/users/${id}`,
             method: "delete",
             responseType: "json",
             validateStatus: function (status) {
@@ -135,7 +135,7 @@ describe("API test using axios", () => {
 
     test('Should not delete an user from id', async () => {
         const response = await axios({
-            url: 'http://localhost:3000/users/1',
+            url: 'http://localhost:4000/users/1',
             method: "delete",
             responseType: "json",
             validateStatus: function (status) {
@@ -144,11 +144,11 @@ describe("API test using axios", () => {
         })
         expect(response.status).toBe(404)
     });
- 
+
     afterAll(async () => {
         if (idInterest) {
             const response = await axios({
-                url: `http://localhost:3000/interests/${idInterest}`,
+                url: `http://localhost:4000/interests/${idInterest}`,
                 method: "delete",
                 responseType: "json",
                 validateStatus: function (status) {
@@ -157,7 +157,7 @@ describe("API test using axios", () => {
             })
             expect(response.status).toBe(204)
         }
- 
+
     })
 
 })
