@@ -93,13 +93,13 @@
         }
       }
     },
-    "/interests/{id}": {
+    "/interests/{unique}": {
       "parameters": [
         {
-          "name": "id",
+          "name": "unique",
           "in": "path",
           "required": true,
-          "description": "ID of the interest that we want to match",
+          "description": "ID or name of the interest that we want to match",
           "schema": {
             "type": "string"
           }
@@ -109,13 +109,13 @@
         "tags": [
           "interests"
         ],
-        "summary": "Get interest with given ID",
+        "summary": "Get interest with given ID or name",
         "parameters": [
           {
-            "name": "id",
+            "name": "unique",
             "in": "path",
             "required": true,
-            "description": "Interest with id",
+            "description": "Interest with ID or name",
             "schema": {
               "type": "string"
             }
@@ -132,7 +132,20 @@
             "description": "Internal server error"
           }
         }
-      },
+      }
+    },
+    "/interests/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID of the interest that we want to match",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "put": {
         "summary": "Update interest with given ID",
         "tags": [
@@ -285,13 +298,13 @@
         }
       }
     },
-    "/users/{id}": {
+    "/users/{unique}": {
       "parameters": [
         {
-          "name": "id",
+          "name": "unique",
           "in": "path",
           "required": true,
-          "description": "ID of the user that we want to match",
+          "description": "ID/email of the user that we want to match",
           "schema": {
             "type": "string"
           }
@@ -301,13 +314,13 @@
         "tags": [
           "users"
         ],
-        "summary": "Get user with given ID",
+        "summary": "Get user with given ID/email",
         "parameters": [
           {
-            "name": "id",
+            "name": "unique",
             "in": "path",
             "required": true,
-            "description": "User with id",
+            "description": "User with id/email",
             "schema": {
               "type": "string"
             }
@@ -324,7 +337,20 @@
             "description": "Internal server error"
           }
         }
-      },
+      }
+    },
+    "/users/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID of the user that we want to match",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "put": {
         "summary": "Update user with given ID",
         "tags": [
@@ -835,109 +861,109 @@
           }
         }
       }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Interest": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "5a823c22-3409-4a09-87f7-a4bce3306b9f"
-          },
-          "name": {
-            "type": "string",
-            "example": "interest a"
-          },
-          "active": {
-            "type": "boolean",
-            "example": true
-          }
-        }
-      },
-      "User": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "5a823c22-3409-4a09-87f7-a4bce3306b9f"
-          },
-          "name": {
-            "type": "string",
-            "example": "user"
-          },
-          "email": {
-            "type": "string",
-            "example": "user@email.com"
-          },
-          "interests": {
-            "type": "array",
-            "items": {
-              "type": "string"
+    },
+    "components": {
+      "schemas": {
+        "Interest": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "5a823c22-3409-4a09-87f7-a4bce3306b9f"
             },
-            "example": [
-              "5115a38e-d379-467e-a28d-fa81cf8165fe",
-              "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
-            ]
-          }
-        }
-      },
-      "Post": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
-          },
-          "text": {
-            "type": "string",
-            "example": "text text text"
-          },
-          "authorId": {
-            "type": "string",
-            "example": "5115a38e-d379-467e-a28d-fa81cf8165fe"
-          }
-        }
-      },
-      "Campaign": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
-          },
-          "name": {
-            "type": "string",
-            "example": "campaign"
-          },
-          "text": {
-            "type": "string",
-            "example": "text text text"
-          },
-          "interests": {
-            "type": "array",
-            "items": {
-              "type": "string"
+            "name": {
+              "type": "string",
+              "example": "interest a"
             },
-            "example": [
-              "5115a38e-d379-467e-a28d-fa81cf8165fe",
-              "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
-            ]
-          },
-          "startTime": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2022-11-30T17:38:11.613Z"
-          },
-          "endTime": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2032-11-30T17:38:11.613Z"
-          },
-          "status": {
-            "type": "boolean",
-            "example": true
+            "active": {
+              "type": "boolean",
+              "example": true
+            }
+          }
+        },
+        "User": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "5a823c22-3409-4a09-87f7-a4bce3306b9f"
+            },
+            "name": {
+              "type": "string",
+              "example": "user"
+            },
+            "email": {
+              "type": "string",
+              "example": "user@email.com"
+            },
+            "interests": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "5115a38e-d379-467e-a28d-fa81cf8165fe",
+                "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
+              ]
+            }
+          }
+        },
+        "Post": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
+            },
+            "text": {
+              "type": "string",
+              "example": "text text text"
+            },
+            "authorId": {
+              "type": "string",
+              "example": "5115a38e-d379-467e-a28d-fa81cf8165fe"
+            }
+          }
+        },
+        "Campaign": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
+            },
+            "name": {
+              "type": "string",
+              "example": "campaign"
+            },
+            "text": {
+              "type": "string",
+              "example": "text text text"
+            },
+            "interests": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": [
+                "5115a38e-d379-467e-a28d-fa81cf8165fe",
+                "f82b0c8f-e53f-4ab0-96a2-9f6876477cb2"
+              ]
+            },
+            "startTime": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2022-11-30T17:38:11.613Z"
+            },
+            "endTime": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2032-11-30T17:38:11.613Z"
+            },
+            "status": {
+              "type": "boolean",
+              "example": true
+            }
           }
         }
       }
