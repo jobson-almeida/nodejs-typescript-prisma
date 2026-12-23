@@ -1,5 +1,3 @@
-import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
-import Util from "@/domain/entities/util";
 import RepositoryFactory from "@/domain/factory/repository-factory";
 import PostRepository from "@/domain/repository/post-repository";
 import NotFoundError from "@/infra/http/errors/not-found-error";

@@ -8,6 +8,7 @@ import { Status, Status as status } from "../http/errors/http-helper";
 import NotFoundError from "../http/errors/not-found-error";
 import { Http, Method } from "../http/Http";
 import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
+
 type ParamsProps = {
   id: string,
 }
@@ -33,6 +34,7 @@ export default class PostController {
         return status.created()
       } catch (error) {
         if (error instanceof Error) {
+          if (error instanceof InvalidUUIDError) return status.badRequest(error)
           if (error instanceof InvalidObjectError) return status.badRequest(error)
           if (error instanceof NotFoundError) return status.notFound(error)
           if (error instanceof Error) return status.internalServerError()

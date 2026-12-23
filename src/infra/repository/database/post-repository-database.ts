@@ -39,7 +39,7 @@ export default class PostRepositoryDatabase implements PostRepository {
         posts.push(new Post(
           data.id,
           data.text,
-          data.authorId,
+          data.authorId!,
           data.createdAt,
           data.updatedAt
         ));
@@ -62,7 +62,7 @@ export default class PostRepositoryDatabase implements PostRepository {
       return postFound && new Post(
         postFound.id,
         postFound.text,
-        undefined,
+        postFound.authorId!,
         postFound.createdAt,
         postFound.updatedAt,
         postFound.author
