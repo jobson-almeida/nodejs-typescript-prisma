@@ -7,7 +7,7 @@ import { randomUUID } from "crypto"
 type Post = {
   id: string
   text: string
-  authorId?: string | null | undefined
+  authorId: string
   createdAt: Date
   updatedAt: Date
 }
@@ -21,6 +21,26 @@ export default class User {
   createdAt: Date
   updatedAt: Date
 
+  private validate(name: string, email: string, interests: string[]) {
+    if (!Util.validateString(name)) {
+      throw new InvalidObjectError("Invalid name field content: set a name")
+    }
+
+    if (!Util.validateEmail(email)) {
+      throw new InvalidEmailError()
+    }
+
+    if (!interests || interests.length === 0) {
+      throw new InvalidUUIDError("Lack of interests")
+    }
+
+    for (const interestId of interests) {
+      if (!Util.validateUUID(interestId)) {
+        throw new InvalidUUIDError("Invalid interest id")
+      }
+    }
+  }
+
   constructor(
     readonly id: string,
     name: string,
@@ -30,6 +50,8 @@ export default class User {
     createdAt?: Date,
     updatedAt?: Date,
   ) {
+    this.validate(name, email, interests)
+
     if (!posts || posts === undefined) {
       this.name = name
       this.email = email
@@ -44,25 +66,6 @@ export default class User {
       this.createdAt = createdAt!
       this.updatedAt = updatedAt!
     }
-
-    if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid user id")
-    if (!Util.validateString(name)) {
-      throw new InvalidObjectError("Invalid name field content: set a name")
-    }
-
-    if (!Util.validateEmail(email)) {
-      throw new InvalidEmailError()
-    }
-
-    if (!interests || interests.length === 0) {
-      throw new InvalidUUIDError("Lack of interests")
-    }
-
-    for (const interestId of interests) {
-      if (!Util.validateUUID(interestId)) {
-        throw new InvalidUUIDError("Invalid interest id")
-      }
-    }
   }
 
   static create(name: string, email: string, interests: string[]) {
@@ -71,23 +74,7 @@ export default class User {
   }
 
   public build(name: string, email: string, interests: string[]) {
-    if (!Util.validateString(name)) {
-      throw new InvalidObjectError("Invalid name field content: set a name")
-    }
-
-    if (!Util.validateEmail(email)) {
-      throw new InvalidEmailError()
-    }
-
-    if (!interests || interests.length === 0) {
-      throw new InvalidUUIDError("Lack of interests")
-    }
-
-    for (const interestId of interests) {
-      if (!Util.validateUUID(interestId)) {
-        throw new InvalidUUIDError("Invalid interest id")
-      }
-    }
+    this.validate(name, email, interests)
 
     this.name = name
     this.email = email
