@@ -25,7 +25,7 @@ CREATE TABLE "users" (
 CREATE TABLE "posts" (
     "id" TEXT NOT NULL,
     "text" TEXT NOT NULL,
-    "authorId" TEXT,
+    "authorId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
