@@ -32,6 +32,10 @@ export default class Post {
     this.createdAt = createdAt!
     this.updatedAt = updatedAt!
     this.author = author!
+
+    if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid post id")
+    if (!Util.validateString(text.trim())) throw new InvalidObjectError("Invalid text field content: set a text")
+    if (authorId && !Util.validateUUID(authorId)) throw new InvalidUUIDError("Invalid author field content: set a valid author")
   }
 
   static create(text: string, authorId: string) {
@@ -42,7 +46,7 @@ export default class Post {
   }
 
   build(text: string, authorId: string) {
-    if (!Util.validateString(text)) throw new InvalidObjectError("Invalid text field content: set a text")
+    if (!Util.validateString(text.trim())) throw new InvalidObjectError("Invalid text field content: set a text")
     if (!Util.validateUUID(authorId)) throw new InvalidUUIDError("Invalid author field content: set a valid author")
     this.text = text
     this.authorId = authorId

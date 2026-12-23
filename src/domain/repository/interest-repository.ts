@@ -1,21 +1,19 @@
 import Interest from "../entities/interest"
 
- 
-type WhereUniqueInput = {
-  id?: string
-  name?: string
-}
+export type InterestWhereUniqueInput =
+  | { id: string; name?: never }
+  | { id?: never; name: string }
 
-type UpdateInput = {
-  name?: string
-  active?: boolean
+export type InterestUpdateInput = {
+  name: string
+  active: boolean
 }
 
 export default interface InterestRepository {
   save(data: Interest): Promise<void>
   list(where?: Array<string>): Promise<Interest[]>
-  get(where: WhereUniqueInput): Promise<Interest | null>
-  check(where: WhereUniqueInput): Promise<boolean>
-  update(params: { where: WhereUniqueInput, data: UpdateInput }): Promise<void>
-  delete(where: WhereUniqueInput): Promise<void>
+  get(where: InterestWhereUniqueInput): Promise<Interest | null>
+  check(where: InterestWhereUniqueInput): Promise<boolean>
+  update(params: { where: InterestWhereUniqueInput, data: InterestUpdateInput }): Promise<void>
+  delete(where: InterestWhereUniqueInput): Promise<void>
 }

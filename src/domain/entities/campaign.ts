@@ -27,12 +27,7 @@ export default class Campaign {
     updatedAt?: Date
   ) {
 
-    const regexUUID = /^[0-9A-F]{8}-[0-9A-F]{4}-[4][0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i
-    if (interests && interests.length > 0) {
-      for (let id of interests) {
-        if (regexUUID.test(id) === false) throw new InvalidUUIDError("Invalid interest")
-      }
-    } 
+    if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid campaign id")
     this.validate(name, text, interests, startTime, endTime, status)
 
     this.name = name
@@ -43,9 +38,16 @@ export default class Campaign {
     this.status = status
     this.createdAt = createdAt!
     this.updatedAt = updatedAt!
+
   }
 
-  private validate(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean){
+  private validate(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean) {
+    if (interests && interests.length > 0) {
+      for (let id of interests) {
+        if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid interest id")
+      }
+    }
+
     if (!name) throw new InvalidObjectError("Invalid name field content: set a name")
     if (!text) throw new InvalidObjectError("Invalid text field content: set a text")
     if (interests.length === 0) throw new InvalidObjectError("Invalid interest field content: set a interest")
@@ -60,7 +62,7 @@ export default class Campaign {
     return new Campaign(campaignId, name, text, interests, startTime, endTime, status)
   }
 
-  build(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean){
+  build(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean) {
     this.validate(name, text, interests, startTime, endTime, status)
     this.name = name
     this.text = text

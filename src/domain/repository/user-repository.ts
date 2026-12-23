@@ -8,7 +8,7 @@ type WhereUniqueInput = {
 type UpdateInput = {
   name?: string
   email?: string
-  interests?: string[] 
+  interests?: string[]
 }
 
 export default interface UserRepository {
