@@ -15,32 +15,6 @@ export default class Campaign {
   createdAt?: Date
   updatedAt?: Date
 
-  constructor(
-    readonly id: string,
-    name: string,
-    text: string,
-    interests: string[],
-    startTime: Date,
-    endTime: Date,
-    status: boolean,
-    createdAt?: Date,
-    updatedAt?: Date
-  ) {
-
-    if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid campaign id")
-    this.validate(name, text, interests, startTime, endTime, status)
-
-    this.name = name
-    this.text = text
-    this.interests = interests
-    this.startTime = startTime
-    this.endTime = endTime
-    this.status = status
-    this.createdAt = createdAt!
-    this.updatedAt = updatedAt!
-
-  }
-
   private validate(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean) {
     if (interests && interests.length > 0) {
       for (let id of interests) {
@@ -57,6 +31,29 @@ export default class Campaign {
     if (!Util.validateBoolean(status)) throw new InvalidObjectError("Invalid active field content: set true or false")
   }
 
+  constructor(
+    readonly id: string,
+    name: string,
+    text: string,
+    interests: string[],
+    startTime: Date,
+    endTime: Date,
+    status: boolean,
+    createdAt?: Date,
+    updatedAt?: Date
+  ) {
+    this.validate(name, text, interests, startTime, endTime, status)
+
+    this.name = name
+    this.text = text
+    this.interests = interests
+    this.startTime = startTime
+    this.endTime = endTime
+    this.status = status
+    this.createdAt = createdAt
+    this.updatedAt = updatedAt
+  }
+
   static create(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean) {
     const campaignId = crypto.randomUUID()
     return new Campaign(campaignId, name, text, interests, startTime, endTime, status)
@@ -64,6 +61,7 @@ export default class Campaign {
 
   build(name: string, text: string, interests: string[], startTime: Date, endTime: Date, status: boolean) {
     this.validate(name, text, interests, startTime, endTime, status)
+
     this.name = name
     this.text = text
     this.interests = interests
