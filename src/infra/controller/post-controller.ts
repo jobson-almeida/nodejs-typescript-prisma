@@ -6,13 +6,13 @@ import UpdatePost from "@/application/post/update-post";
 import InvalidObjectError from "@/domain/entities/errors/invalid-object";
 import { Status, Status as status } from "../http/errors/http-helper";
 import NotFoundError from "../http/errors/not-found-error";
-import { Http, Method } from "../http/Http"; 
-
+import { Http, Method } from "../http/Http";
+import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
 type ParamsProps = {
-  id: string,  
+  id: string,
 }
 
-type BodyProps = { 
+type BodyProps = {
   text: string
   authorId: string
 }
@@ -50,11 +50,12 @@ export default class PostController {
     });
 
     http.build(Method.GET, "/posts/:id", async function (params: ParamsProps) {
-      try {    
+      try {
         const { id } = params
         const post = await getPost.execute({ id })
         return status.success(post)
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof NotFoundError) return Status.notFound(error)
         if (error instanceof Error) return Status.internalServerError()
       }
@@ -64,13 +65,14 @@ export default class PostController {
       try {
         const { id } = params
         const { text, authorId } = body
-        
+
         await updatePost.execute({
           where: { id },
           data: { text, authorId }
         })
         return status.noContent()
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof InvalidObjectError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
@@ -83,6 +85,7 @@ export default class PostController {
         await deletePost.execute({ id })
         return status.noContent()
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof NotFoundError) return Status.notFound(error)
         if (error instanceof Error) return Status.internalServerError()
       }

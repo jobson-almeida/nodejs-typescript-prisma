@@ -1,10 +1,14 @@
 import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
 
 export default class PrismaClientAdapter {
   prismaClient: PrismaClient
 
   constructor() {
-    this.prismaClient = new PrismaClient()
+    const adapter = new PrismaPg({
+      connectionString: process.env.DATABASE_URL,
+    })
+    this.prismaClient = new PrismaClient({ adapter })
   }
 
   async close(): Promise<void> {

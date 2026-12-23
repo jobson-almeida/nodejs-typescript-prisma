@@ -13,7 +13,7 @@ export default class UserRepositoryDatabase implements UserRepository {
           id: data.id,
           name: data.name,
           email: data.email,
-          interests: data.interests 
+          interests: data.interests
         }
       })
     } finally {
@@ -34,9 +34,9 @@ export default class UserRepositoryDatabase implements UserRepository {
           interests: true,
           createdAt: true,
           updatedAt: true
-        }, 
+        },
       })
-      
+
       const users: User[] = [];
       for (const data of usersFound) {
         users.push(new User(
@@ -63,13 +63,14 @@ export default class UserRepositoryDatabase implements UserRepository {
           posts: {
             select: {
               id: true,
-              text: true, 
+              text: true,
               createdAt: true,
               updatedAt: true
             }
           }
         }
       })
+
       return userFound && new User(
         userFound.id,
         userFound.name,

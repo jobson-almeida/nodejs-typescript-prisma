@@ -1,6 +1,7 @@
-import Post from "@/domain/entities/post";
+//import Post from "/domain/entities/post";
 import User from "@/domain/entities/user";
 import UserRepository from "@/domain/repository/user-repository";
+import Post from "@/domain/entities/post";
 
 export type WhereInput = {
   id?: string | undefined
@@ -28,19 +29,19 @@ export default class UserRepositoryDatabaseInMemory implements UserRepository {
   }
 
   async list(): Promise<User[]> {
-  /*  const usersFound: User[] = [];
-    for (const data of this.users) {
-      usersFound.push(new User(
-        data.id,
-        data.name,
-        data.email,
-        data.interests,
-        undefined,
-        data.createdAt,
-        data.updatedAt
-      ));
-    }
-    return usersFound*/
+    /*  const usersFound: User[] = [];
+      for (const data of this.users) {
+        usersFound.push(new User(
+          data.id,
+          data.name,
+          data.email,
+          data.interests,
+          undefined,
+          data.createdAt,
+          data.updatedAt
+        ));
+      }
+      return usersFound*/
     return this.users
   }
 

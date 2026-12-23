@@ -16,6 +16,7 @@ import CheckParams from "./check-params";
 type ParamsType = {
   unique?: string
   id?: string
+  name?: string
   email?: string
 }
 
@@ -61,15 +62,16 @@ export default class UserController {
 
     http.build(Method.GET, "/users/:unique", async function (params: ParamsType) {
       let paramsChecked = {}
-      
       try {
         if (params.unique) {
-          paramsChecked =  CheckParams.validade(params.unique) 
+          paramsChecked = CheckParams.validade("user", params)
         }
-        
+
         const userFound = await getUser.execute(paramsChecked)
         return status.success(userFound)
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
+        if (error instanceof InvalidEmailError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
       }
@@ -86,8 +88,8 @@ export default class UserController {
         })
         return status.noContent()
       } catch (error) {
-        if (error instanceof InvalidEmailError) return status.badRequest(error)
         if (error instanceof InvalidUUIDError) return status.badRequest(error)
+        if (error instanceof InvalidEmailError) return status.badRequest(error)
         if (error instanceof EmailExistsError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
@@ -99,6 +101,7 @@ export default class UserController {
         await deleteUser.execute(params)
         return status.noContent()
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
       }

@@ -9,11 +9,14 @@ import InterestExistsError from "../http/errors/interest-exists";
 import NotFoundError from "../http/errors/not-found-error";
 import { Http, Method } from "../http/Http";
 import CheckParams from "./check-params";
+import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
+import { InterestWhereUniqueInput } from "@/domain/repository/interest-repository";
 
 type ParamsProps = {
   unique?: string
   id?: string
   name?: string
+  email?: string
 }
 
 type BodyProps = {
@@ -52,29 +55,29 @@ export default class InterestController {
     });
 
     http.build(Method.GET, "/interests/:unique", async function (params: ParamsProps) {
-      let paramsChecked = {}
       try {
-        if (params.unique) {
-          paramsChecked = CheckParams.validade(params.unique)
-        }
+        if (!params.unique) throw new InvalidObjectError("Invalid parameter")
+        const paramsChecked = CheckParams.validade("interest", params) as InterestWhereUniqueInput
+
         const interestFound = await getInterest.execute(paramsChecked)
         return status.success(interestFound)
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
+        if (error instanceof InvalidObjectError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
       }
     });
 
-    http.build(Method.PUT, "/interests/:unique", async function (params: ParamsProps, body: BodyProps) {
+    http.build(Method.PUT, "/interests/:id", async function (params: ParamsProps, body: BodyProps) {
       const { name, active } = body
-      let paramsChecked = {}
       try {
-        if (params.unique) {
-          paramsChecked = CheckParams.validade(params.unique)
-        }
+        if (!params.id) throw new InvalidObjectError("Invalid parameter")
+        const paramsChecked = CheckParams.validade("interest", params) as InterestWhereUniqueInput
         await updateInterest.execute({ where: paramsChecked, data: { name, active } })
         return status.noContent()
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof InvalidObjectError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof InterestExistsError) return status.conflict(error)
@@ -84,9 +87,13 @@ export default class InterestController {
 
     http.build(Method.DELETE, "/interests/:id", async function (params: ParamsProps) {
       try {
-        await deleteInterest.execute({ id: params.id })
+        if (!params.id) throw new InvalidObjectError("Invalid parameter")
+        const paramsChecked = CheckParams.validade("interest", params) as InterestWhereUniqueInput
+
+        await deleteInterest.execute(paramsChecked)
         return status.noContent()
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return status.badRequest(error)
         if (error instanceof NotFoundError) return status.notFound(error)
         if (error instanceof Error) return status.internalServerError()
       }

@@ -63,6 +63,7 @@ export default class CampaignController {
         const campaign = await getCampaign.execute(params)
         return Status.success(campaign)
       } catch (error) {
+        if (error instanceof InvalidUUIDError) return Status.badRequest(error)
         if (error instanceof NotFoundError) return Status.notFound(error)
         if (error instanceof Error) return Status.internalServerError()
       }

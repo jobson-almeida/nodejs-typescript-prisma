@@ -1,5 +1,5 @@
 import Interest from "@/domain/entities/interest";
-import InterestRepository from "@/domain/repository/interest-repository";
+import InterestRepository, { InterestUpdateInput, InterestWhereUniqueInput } from "@/domain/repository/interest-repository";
 
 export default class InterestRepositoryDatabaseInMemory implements InterestRepository {
   interests: Interest[]
@@ -59,7 +59,7 @@ export default class InterestRepositoryDatabaseInMemory implements InterestRepos
     return null
   }
 
-  async update(params: { where: { id?: string, name?: string }, data: { name: string, active: boolean } }): Promise<void> {
+  async update(params: { where: InterestWhereUniqueInput, data: InterestUpdateInput }): Promise<void> {
     const { id, name } = params.where
     let interestIndex
     if (id) {
@@ -69,8 +69,12 @@ export default class InterestRepositoryDatabaseInMemory implements InterestRepos
     }
 
     if (interestIndex >= 0) {
-      this.interests[interestIndex].name = params.data.name
-      this.interests[interestIndex].active = params.data.active
+      if (params.data.name !== undefined) {
+        this.interests[interestIndex].name = params.data.name
+      }
+      if (params.data.active !== undefined) {
+        this.interests[interestIndex].active = params.data.active
+      }
     }
   }
 
