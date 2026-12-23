@@ -15,9 +15,9 @@ type User = {
 export default class Post {
   text: string
   authorId: string
-  createdAt: Date
-  updatedAt: Date
-  author: User
+  createdAt?: Date
+  updatedAt?: Date
+  author?: User
 
   private validate(text: string, authorId: string) {
     if (!Util.validateString(text.trim()))
@@ -33,15 +33,15 @@ export default class Post {
     authorId: string,
     createdAt?: Date,
     updatedAt?: Date,
-    author?: User | undefined | null
+    author?: User
   ) {
     this.validate(text, authorId)
 
     this.text = text.trim()
     this.authorId = authorId
-    this.createdAt = createdAt!
-    this.updatedAt = updatedAt!
-    this.author = author!
+    this.createdAt = createdAt
+    this.updatedAt = updatedAt
+    this.author = author
   }
 
   static create(text: string, authorId: string) {
