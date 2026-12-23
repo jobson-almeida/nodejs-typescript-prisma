@@ -2,7 +2,7 @@ import axios from "axios"
 import { randomUUID } from "crypto"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-const apiUrl = process.env.API_URL ?? "http://localhost:3000"
+const apiUrl = "http://localhost:4000"
 
 type CampaignResponse = {
   id: string
@@ -18,9 +18,9 @@ describe("Campaign API", () => {
   let campaignId = ""
   let interestId = ""
 
-  const interestName = `interest ${randomUUID()}`
-  const campaignName = `campaign ${randomUUID()}`
-  const campaignText = `text ${randomUUID()}`
+  const interestName = `interest${randomUUID().replaceAll("-", "")}`
+  const campaignName = `campaign${randomUUID().replaceAll("-", "")}`
+  const campaignText = `text${randomUUID().replaceAll("-", "")}`
   const startTime = new Date()
   const endTime = new Date(startTime.getTime() + 60_000)
 
@@ -98,8 +98,8 @@ describe("Campaign API", () => {
   })
 
   test("updates a campaign", async () => {
-    const updatedName = `updated campaign ${randomUUID()}`
-    const updatedText = `updated text ${randomUUID()}`
+    const updatedName = `updated_campaign${randomUUID().replaceAll("-", "")}`
+    const updatedText = `updated_text${randomUUID().replaceAll("-", "")}`
 
     const response = await axios.put(`${apiUrl}/campaigns/${campaignId}`, {
       name: updatedName,

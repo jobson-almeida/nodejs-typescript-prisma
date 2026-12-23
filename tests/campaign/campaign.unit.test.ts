@@ -17,8 +17,8 @@ describe("Campaign unit", () => {
 
   test("Should create campaign unit", () => {
     const input = {
-      name: `name ${randomUUID()}`,
-      text: `text ${randomUUID()}`,
+      name: `name${randomUUID().replaceAll("-", "")}`,
+      text: `text${randomUUID().replaceAll("-", "")}`,
       interests: [`${randomUUID()}`],
       startTime: now,
       endTime: after,
@@ -44,7 +44,7 @@ describe("Campaign unit", () => {
   test("Should not create campaign unit without valid name", () => {
     const input = {
       name: "",
-      text: `text ${randomUUID()}`,
+      text: `text${randomUUID().replaceAll("-", "")}`,
       interests: [`${randomUUID()}`],
       startTime: now,
       endTime: after,
@@ -56,7 +56,7 @@ describe("Campaign unit", () => {
 
   test("Should not create campaign unit without valid text", () => {
     const input = {
-      name: `name ${randomUUID()}`,
+      name: `name${randomUUID().replaceAll("-", "")}`,
       text: "",
       interests: [`${randomUUID()}`],
       startTime: now,
@@ -69,21 +69,21 @@ describe("Campaign unit", () => {
 
   test("Should not create campaign unit without valid interest id format", () => {
     const input = {
-      name: `name ${randomUUID()}`,
-      text: `text ${randomUUID()}`,
+      name: `name${randomUUID()}.replaceAll("-", "")`,
+      text: `text${randomUUID()}.replaceAll("-", "")`,
       interests: ["1"],
       startTime: now,
       endTime: after,
       status: true,
     }
 
-    expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidUUIDError("Invalid interest"))
+    expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidUUIDError("Invalid interest id"))
   })
 
   test("Should not create campaign unit without valid date range", () => {
     const input = {
-      name: `name ${randomUUID()}`,
-      text: `text ${randomUUID()}`,
+      name: `name${randomUUID()}.replaceAll("-", "")`,
+      text: `text${randomUUID()}.replaceAll("-", "")`,
       interests: [`${randomUUID()}`],
       startTime: after,
       endTime: now,
@@ -95,8 +95,8 @@ describe("Campaign unit", () => {
 
   test("Should update campaign", () => {
     const input = {
-      name: `name ${randomUUID()}`,
-      text: `text ${randomUUID()}`,
+      name: `name${randomUUID().replaceAll("-", "")}`,
+      text: `text${randomUUID().replaceAll("-", "")}`,
       interests: [`${randomUUID()}`],
       startTime: now,
       endTime: after,
