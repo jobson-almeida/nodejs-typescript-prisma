@@ -6,103 +6,80 @@ export default class PostRepositoryDatabase implements PostRepository {
   constructor(private readonly prismaClientAdapter: PrismaClientAdapter) { }
 
   async save(data: Post): Promise<void> {
-    try {
-      await this.prismaClientAdapter.prismaClient.post.create({
-        data: {
-          id: data.id,
-          text: data.text,
-          authorId: data.authorId
-        }
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    await this.prismaClientAdapter.prismaClient.post.create({
+      data: {
+        id: data.id,
+        text: data.text,
+        authorId: data.authorId
+      }
+    })
   }
 
   async list(): Promise<Post[]> {
-    try {
-      const postsFound = await this.prismaClientAdapter.prismaClient.post.findMany({
-        orderBy: {
-          createdAt: 'desc'
-        },
-        select: {
-          id: true,
-          text: true,
-          authorId: true,
-          createdAt: true,
-          updatedAt: true,
-        }
-      })
-
-      const posts: Post[] = [];
-      for (const data of postsFound) {
-        posts.push(new Post(
-          data.id,
-          data.text,
-          data.authorId!,
-          data.createdAt,
-          data.updatedAt
-        ));
+    const postsFound = await this.prismaClientAdapter.prismaClient.post.findMany({
+      orderBy: {
+        createdAt: 'desc'
+      },
+      select: {
+        id: true,
+        text: true,
+        authorId: true,
+        createdAt: true,
+        updatedAt: true,
       }
-      return posts
+    })
 
-    } finally {
-      this.prismaClientAdapter.close
+    const posts: Post[] = [];
+    for (const data of postsFound) {
+      posts.push(new Post(
+        data.id,
+        data.text,
+        data.authorId!,
+        data.createdAt,
+        data.updatedAt
+      ));
     }
+    return posts
   }
 
   async get(where: { id: string }): Promise<Post | null> {
-    try {
-      const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
-        where,
-        include: {
-          author: true
-        }
-      })
-      return postFound && new Post(
+    const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
+      where,
+      include: {
+        author: true
+      }
+    })
+    if (postFound)
+      return new Post(
         postFound.id,
         postFound.text,
         postFound.authorId!,
         postFound.createdAt,
         postFound.updatedAt,
-        postFound.author
+        postFound.author ?? undefined
       )
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    return null
   }
 
   async check(where: { id: string }): Promise<boolean> {
-    try {
-      const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
-        where
-      })
-      return postFound ? true : false
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
+      where
+    })
+    return postFound ? true : false
   }
 
   async update(params: { where: { id: string }, data: { text: string, authorId: string } }): Promise<void> {
-    try {
-      const { where, data } = params
-      await this.prismaClientAdapter.prismaClient.post.update({
-        where,
-        data
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    const { where, data } = params
+    await this.prismaClientAdapter.prismaClient.post.update({
+      where,
+      data
+    })
   }
 
   async delete(where: { id: string }): Promise<void> {
-    try {
-      await this.prismaClientAdapter.prismaClient.post.delete({
-        where
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    await this.prismaClientAdapter.prismaClient.post.delete({
+      where
+    })
   }
 
 }
