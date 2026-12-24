@@ -1,17 +1,7 @@
 import RepositoryFactory from "@/domain/factory/repository-factory";
-import PostRepository from "@/domain/repository/post-repository"
+import PostRepository, { PostUpdateInput, PostWhereUniqueInput } from "@/domain/repository/post-repository"
 import UserRepository from "@/domain/repository/user-repository";
 import NotFoundError from "@/infra/http/errors/not-found-error";
-
-type WhereUniqueInput = {
-  id: string
-}
-
-export type UpdateInput = {
-  id?: string
-  text: string
-  authorId: string
-}
 
 export default class UpdatePost {
   postRepository: PostRepository
@@ -22,7 +12,7 @@ export default class UpdatePost {
     this.userRepository = this.repositoryFactory.createUserRepository()
   }
 
-  async execute(params: { where: WhereUniqueInput, data: UpdateInput }): Promise<void> {
+  async execute(params: { where: PostWhereUniqueInput, data: PostUpdateInput }): Promise<void> {
     const { id } = params.where
     const { text, authorId } = params.data
 
@@ -33,11 +23,10 @@ export default class UpdatePost {
     if (!authorFound) throw new NotFoundError("Author not found")
 
     postFound.build(text, authorId)
-    const post = { text: postFound.text, authorId: postFound.author.id }
 
     await this.postRepository.update({
-      where: params.where,
-      data: post
+      where: { id },
+      data: { text: postFound.text, authorId }
     })
   }
 }

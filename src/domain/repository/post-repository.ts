@@ -1,19 +1,19 @@
 import Post from "../entities/post"
- 
-type WhereUniqueInput = {
+
+export type PostWhereUniqueInput = {
   id: string
 }
 
-type UpdateInput = { 
-  text?:  string
-  authorId?:  string
+export type PostUpdateInput = {
+  text: string
+  authorId: string
 }
 
 export default interface PostRepository {
   save(data: Post): Promise<void>
   list(): Promise<Post[]>
-  get(where: WhereUniqueInput): Promise<Post | null>
-  check(where: WhereUniqueInput): Promise<boolean>
-  update(params: { where: WhereUniqueInput, data: UpdateInput }): Promise<void>
-  delete(where: WhereUniqueInput): Promise<void>
+  get(where: PostWhereUniqueInput): Promise<Post | null>
+  check(where: PostWhereUniqueInput): Promise<boolean>
+  update(params: { where: PostWhereUniqueInput, data: PostUpdateInput }): Promise<void>
+  delete(where: PostWhereUniqueInput): Promise<void>
 }

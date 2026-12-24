@@ -1,24 +1,20 @@
 import Post from "@/domain/entities/post";
 import RepositoryFactory from "@/domain/factory/repository-factory";
-import PostRepository from "@/domain/repository/post-repository"
+import PostRepository, { PostWhereUniqueInput } from "@/domain/repository/post-repository"
 import NotFoundError from "@/infra/http/errors/not-found-error";
-
-type WhereUniqueInput = {
-  id: string
-}
 
 type Output = {
   id: string,
   text: string,
-  createdAt: Date,
-  updatedAt: Date,
-  author: {
+  createdAt?: Date,
+  updatedAt?: Date,
+  author?: {
     id: string,
     name: string
     email: string
     interests: string[]
-    createdAt: Date
-    updatedAt: Date
+    createdAt?: Date
+    updatedAt?: Date
   }
 }
 
@@ -29,7 +25,7 @@ export default class GetPost {
     this.postRepository = this.repositoryFactory.createPostRepository()
   }
 
-  async execute(where: WhereUniqueInput): Promise<Output | null> {
+  async execute(where: PostWhereUniqueInput): Promise<Output | null> {
     const postFound = await this.postRepository.get(where)
     if (!postFound) throw new NotFoundError("Post not found")
     const post: Post = new Post(postFound.id, postFound.text, postFound.authorId, postFound.createdAt, postFound.updatedAt, postFound.author)
