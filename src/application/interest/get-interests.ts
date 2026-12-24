@@ -6,8 +6,8 @@ type Output = {
   id: string,
   name: string,
   active: boolean,
-  createdAt: Date,
-  updatedAt: Date
+  createdAt?: Date,
+  updatedAt?: Date
 }
 
 export default class GetInterests {
