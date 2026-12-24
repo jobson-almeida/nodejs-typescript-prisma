@@ -47,7 +47,6 @@ describe("Campaign interestRepository integration", () => {
 
     test("saves and lists an campaign", async () => {
         const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
-
         await interestRepository.save(interest)
 
         const interests = await interestRepository.list()
@@ -75,6 +74,33 @@ describe("Campaign interestRepository integration", () => {
         expect(campaign.interests).toBeInstanceOf(Array);
         expect(campaign.createdAt).not.toBeUndefined()
         expect(campaign.updatedAt).not.toBeUndefined()
+    })
+
+    test('Should get campaign from id', async () => {
+        const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+        await interestRepository.save(interest)
+
+        const now = new Date(Date.now())
+        const numberOfMlSeconds = now.getTime();
+        const addMlSeconds = (1 * 60) * 1000;
+        const after = new Date(numberOfMlSeconds + addMlSeconds);
+        const newName = `name ${randomUUID().replaceAll("-", "")}`
+        const newText = `text ${randomUUID().replaceAll("-", "")}`
+
+        const campaign = Campaign.create(newName, newText, [`${interest.id}`], now, after, true)
+        await campaignRepository.save(campaign)
+
+        const { id, name, text, interests, status } = campaign
+
+        expect(await campaignRepository.check({ id })).toBe(true)
+        expect(await interestRepository.check({ id: interests[0] })).toBe(true)
+        expect(await campaignRepository.get({ id })).not.toBeNull()
+        expect(await interestRepository.get({ id: interests[0] })).not.toBeNull()
+        expect((await campaignRepository.get({ id }))?.id).toBe(id)
+        expect((await interestRepository.get({ id: interests[0] }))?.id).toBe(interest.id)
+        expect((await campaignRepository.get({ id }))?.name).toBe(name)
+        expect((await campaignRepository.get({ id }))?.text).toBe(text)
+        expect((await campaignRepository.get({ id }))?.status).toBe(status)
     })
 
 })
