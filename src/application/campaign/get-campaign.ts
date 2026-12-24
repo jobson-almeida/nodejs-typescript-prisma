@@ -1,6 +1,4 @@
 import Campaign from "@/domain/entities/campaign";
-import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
-import Util from "@/domain/entities/util";
 import RepositoryFactory from "@/domain/factory/repository-factory";
 import CampaignRepository from "@/domain/repository/campaign-repository"
 import NotFoundError from "@/infra/http/errors/not-found-error";
@@ -29,10 +27,6 @@ export default class GetCampaign {
   }
 
   async execute(where: WhereUniqueInput): Promise<Output | null> {
-    // if (where.id && !Util.validateUUID(where.id)) {
-    //   throw new InvalidUUIDError("Invalid campaign id")
-    // }
-
     const campaignFound = await this.campaignRepository.get(where)
     if (!campaignFound) throw new NotFoundError('Campaign not found')
     const campaign: Campaign = new Campaign(
