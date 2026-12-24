@@ -16,7 +16,6 @@ describe("Campaign interestRepository integration", () => {
 
     beforeAll(async () => {
         container = await new PostgreSqlContainer("postgres:17-alpine")
-            //            .withDatabase("interest_test")
             .withDatabase("campaign_test")
             .withUsername("postgres")
             .withPassword("postgres")
@@ -109,6 +108,45 @@ describe("Campaign interestRepository integration", () => {
 
     test('Should not get campaign from id', async () => {
         expect(await campaignRepository.get({ id: randomUUID() })).toBeNull()
+    })
+
+    test('It should update an campaign', async () => {
+        const interest_1 = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+        await interestRepository.save(interest_1)
+        const interest_2 = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
+        await interestRepository.save(interest_2)
+
+        let startTime = new Date(Date.now())
+        let numberOfMlSeconds = startTime.getTime();
+        const addMlSeconds = (1 * 60) * 1000;
+        let endTime = new Date(numberOfMlSeconds + addMlSeconds);
+        const oldName = `name ${randomUUID().replaceAll("-", "")}`
+        const oldText = `text ${randomUUID().replaceAll("-", "")}`
+
+        const campaign = Campaign.create(oldName, oldText, [`${interest_1.id}`], startTime, endTime, true)
+        await campaignRepository.save(campaign)
+
+        startTime = new Date(Date.now())
+        numberOfMlSeconds = startTime.getTime();
+        endTime = new Date(numberOfMlSeconds + addMlSeconds);
+
+        const newCampaign = {
+            name: `name ${randomUUID().replaceAll("-", "")}`,
+            text: `text ${randomUUID().replaceAll("-", "")}`,
+            interests: [`${interest_2.id}`],
+            startTime,
+            endTime,
+            status: true
+        }
+
+        await campaignRepository.update({ where: { id: campaign.id }, data: newCampaign })
+        const updatedCampaign = await campaignRepository.get({ id: campaign.id })
+        expect(campaign.name).not.toEqual(updatedCampaign?.id)
+        expect(campaign.text).not.toEqual(updatedCampaign?.text);
+        expect(campaign.interests).not.toEqual(updatedCampaign?.interests);
+        expect(campaign.startTime).not.toEqual(updatedCampaign?.startTime);
+        expect(campaign.endTime).not.toEqual(updatedCampaign?.endTime);
+        expect(campaign.updatedAt).not.toEqual(updatedCampaign?.updatedAt);
     })
 
 })
