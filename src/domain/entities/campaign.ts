@@ -20,13 +20,14 @@ export default class Campaign {
       for (let id of interests) {
         if (!Util.validateUUID(id)) throw new InvalidUUIDError("Invalid interest id")
       }
+    } else {
+      throw new InvalidUUIDError("Invalid interest id")
     }
 
-    if (!name) throw new InvalidObjectError("Invalid name field content: set a name")
-    if (!text) throw new InvalidObjectError("Invalid text field content: set a text")
-    if (interests.length === 0) throw new InvalidObjectError("Invalid interest field content: set a interest")
-    if (Util.validateDate(startTime) === false) throw new InvalidDateError()
-    if (Util.validateDate(endTime) === false) throw new InvalidDateError()
+    if (!Util.validateString(name)) throw new InvalidObjectError("Invalid campaign name")
+    if (!Util.validateString(text)) throw new InvalidObjectError("Invalid campaign text")
+    if (!Util.validateDate(startTime)) throw new InvalidDateError()
+    if (!Util.validateDate(endTime)) throw new InvalidDateError()
     if (endTime < startTime) throw new InvalidDateRangeError()
     if (!Util.validateBoolean(status)) throw new InvalidObjectError("Invalid active field content: set true or false")
   }
