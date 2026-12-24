@@ -1,5 +1,5 @@
 import User from "@/domain/entities/user"
-import UserRepository from "@/domain/repository/user-repository"
+import UserRepository, { UserUpdateInput, UserWhereUniqueInput } from "@/domain/repository/user-repository"
 import PrismaClientAdapter from "@/infra/database/prisma-client-adapter"
 
 export default class UserRepositoryDatabase implements UserRepository {
@@ -55,23 +55,23 @@ export default class UserRepositoryDatabase implements UserRepository {
     }
   }
 
-  async get(where: { id: string, email: string }): Promise<User | null> {
-    try {
-      const userFound = await this.prismaClientAdapter.prismaClient.user.findUnique({
-        where,
-        include: {
-          posts: {
-            select: {
-              id: true,
-              text: true,
-              createdAt: true,
-              updatedAt: true
-            }
+  async get(where: UserWhereUniqueInput): Promise<User | null> {
+    const userFound = await this.prismaClientAdapter.prismaClient.user.findUnique({
+      where,
+      include: {
+        posts: {
+          select: {
+            id: true,
+            text: true,
+            authorId: true,
+            createdAt: true,
+            updatedAt: true
           }
         }
-      })
-
-      return userFound && new User(
+      }
+    })
+    if (userFound)
+      return new User(
         userFound.id,
         userFound.name,
         userFound.email,
@@ -80,41 +80,28 @@ export default class UserRepositoryDatabase implements UserRepository {
         userFound.createdAt,
         userFound.updatedAt
       )
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    return null
   }
 
-  async check(where: { id: string, email: string }): Promise<boolean> {
-    try {
-      const userFound = await this.prismaClientAdapter.prismaClient.user.findUnique({
-        where
-      })
-      return userFound ? true : false
-    } finally {
-      this.prismaClientAdapter.close
-    }
+  async check(where: UserWhereUniqueInput): Promise<boolean> {
+    const userFound = await this.prismaClientAdapter.prismaClient.user.findUnique({
+      where
+    })
+    return userFound ? true : false
   }
 
-  async update(params: { where: { id: string, email: string }, data: { name: string, email: string, interests: string[] } }): Promise<void> {
+
+  async update(params: { where: UserWhereUniqueInput, data: UserUpdateInput }): Promise<void> {
     const { where, data } = params
-    try {
-      await this.prismaClientAdapter.prismaClient.user.update({
-        where,
-        data
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    await this.prismaClientAdapter.prismaClient.user.update({
+      where,
+      data
+    })
   }
 
-  async delete(where: { id: string, email: string }): Promise<void> {
-    try {
-      await this.prismaClientAdapter.prismaClient.user.delete({
-        where
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+  async delete(where: UserWhereUniqueInput): Promise<void> {
+    await this.prismaClientAdapter.prismaClient.user.delete({
+      where
+    })
   }
 }

@@ -142,7 +142,7 @@ describe("API test using axios", () => {
                 return status >= 400 && status <= 500;
             },
         })
-        expect(response.status).toBe(404)
+        expect(response.status).toBe(400)
     });
 
     afterAll(async () => {

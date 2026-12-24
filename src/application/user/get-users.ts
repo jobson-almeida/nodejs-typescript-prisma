@@ -7,8 +7,8 @@ type Output = {
   name: string,
   email: string,
   interests: string[],
-  createdAt: Date,
-  updatedAt: Date
+  createdAt?: Date,
+  updatedAt?: Date
 }
 
 export default class GetUsers {

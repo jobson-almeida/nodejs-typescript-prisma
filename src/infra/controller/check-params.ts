@@ -47,6 +47,9 @@ export default class CheckParams {
                 if (entity === "interest" && !Util.validateString(unique)) {
                     throw new InvalidObjectError("Invalid " + entity + " name")
                 }
+                else if (entity !== "interest" && Util.validateString(unique)) {
+                    throw new InvalidObjectError("Invalid parameter")
+                }
                 return { name: unique }
             }
             if (entity !== "interest" && !["-", " "].some((r) => unique.includes(r))) {
@@ -60,6 +63,7 @@ export default class CheckParams {
                 return { id: unique }
             }
             throw new InvalidUUIDError("Invalid " + entity + " id")
+
         }
 
         throw new InvalidObjectError("Invalid parameter")

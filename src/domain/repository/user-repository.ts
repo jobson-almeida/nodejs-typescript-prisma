@@ -1,21 +1,20 @@
 import User from "../entities/user"
 
-type WhereUniqueInput = {
-  id?: string
-  email?: string
-}
+export type UserWhereUniqueInput =
+  | { id: string; email?: never }
+  | { id?: never; email: string }
 
-type UpdateInput = {
-  name?: string
-  email?: string
-  interests?: string[]
+export type UserUpdateInput = {
+  name: string
+  email: string
+  interests: string[]
 }
 
 export default interface UserRepository {
   save(data: User): Promise<void>
   list(): Promise<User[]>
-  get(where: WhereUniqueInput): Promise<User | null>
-  check(where: WhereUniqueInput): Promise<boolean>
-  update(params: { where: WhereUniqueInput, data: UpdateInput }): Promise<void>
-  delete(where: WhereUniqueInput): Promise<void>
+  get(where: UserWhereUniqueInput): Promise<User | null>
+  check(where: UserWhereUniqueInput): Promise<boolean>
+  update(params: { where: UserWhereUniqueInput, data: UserUpdateInput }): Promise<void>
+  delete(where: UserWhereUniqueInput): Promise<void>
 }

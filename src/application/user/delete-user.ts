@@ -1,13 +1,6 @@
-import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid";
-import Util from "@/domain/entities/util";
 import RepositoryFactory from "@/domain/factory/repository-factory";
-import UserRepository from "@/domain/repository/user-repository";
+import UserRepository, { UserWhereUniqueInput } from "@/domain/repository/user-repository";
 import NotFoundError from "@/infra/http/errors/not-found-error";
-
-type WhereUniqueInput = {
-  id?: string
-  email?: string
-}
 
 export default class DeleteUser {
   userRepository: UserRepository
@@ -16,7 +9,7 @@ export default class DeleteUser {
     this.userRepository = this.repositoryFactory.createUserRepository()
   }
 
-  async execute(where: WhereUniqueInput): Promise<void> {
+  async execute(where: UserWhereUniqueInput): Promise<void> {
     const userFound = await this.userRepository.check(where)
     if (!userFound) throw new NotFoundError("User not found")
     await this.userRepository.delete(where)
