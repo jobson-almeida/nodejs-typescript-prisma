@@ -103,4 +103,8 @@ describe("Campaign interestRepository integration", () => {
         expect((await campaignRepository.get({ id }))?.status).toBe(status)
     })
 
+    test('Should not get campaign from invalid id', async () => {
+        expect(await campaignRepository.get({ id: "1" })).toBeNull()
+    })
+
 })
