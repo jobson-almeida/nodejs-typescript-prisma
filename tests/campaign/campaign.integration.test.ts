@@ -107,4 +107,8 @@ describe("Campaign interestRepository integration", () => {
         expect(await campaignRepository.get({ id: "1" })).toBeNull()
     })
 
+    test('Should not get campaign from id', async () => {
+        expect(await campaignRepository.get({ id: randomUUID() })).toBeNull()
+    })
+
 })
