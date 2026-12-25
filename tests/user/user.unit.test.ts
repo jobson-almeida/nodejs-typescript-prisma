@@ -105,7 +105,7 @@ describe("User unit", () => {
    test("Should distinguish invalid email and invalid object identifiers", () => {
       expect(() => CheckParams.validade("user", { unique: "user@email" })).toThrow(new InvalidEmailError())
       expect(() => CheckParams.validade("user", { unique: "" })).toThrow(new InvalidObjectError("Invalid parameter"))
-      //    expect(() => CheckParams.validade("user", { unique: "name." })).toThrow(new InvalidObjectError("Invalid user name"))
+      expect(() => CheckParams.validade("user", { name: "name." })).toThrow(new InvalidObjectError("Invalid user name"))
       expect(() => CheckParams.validade("user", { unique: "52-34524" })).toThrow(new InvalidUUIDError("Invalid user id"))
       expect(() => CheckParams.validade("interest", { unique: "11-111" })).toThrow(new InvalidUUIDError("Invalid interest id"))
    })
