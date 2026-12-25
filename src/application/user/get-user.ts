@@ -8,7 +8,7 @@ type Output = {
   name: string,
   email: string,
   interests: string[],
-  posts: {
+  posts?: {
     id: string
     text: string
     createdAt?: Date

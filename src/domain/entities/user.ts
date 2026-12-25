@@ -16,7 +16,7 @@ export default class User {
   name: string
   email: string
   interests: string[]
-  posts: Post[]
+  posts?: Post[]
   createdAt?: Date
   updatedAt?: Date
 

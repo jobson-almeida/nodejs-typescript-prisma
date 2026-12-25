@@ -6,53 +6,45 @@ export default class UserRepositoryDatabase implements UserRepository {
   constructor(private readonly prismaClientAdapter: PrismaClientAdapter
   ) { }
 
-  async save(data: { id: string, name: string, email: string, interests: string[] }): Promise<void> {
-    try {
-      await this.prismaClientAdapter.prismaClient.user.create({
-        data: {
-          id: data.id,
-          name: data.name,
-          email: data.email,
-          interests: data.interests
-        }
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+  async save(data: User): Promise<void> {
+    await this.prismaClientAdapter.prismaClient.user.create({
+      data: {
+        id: data.id,
+        name: data.name,
+        email: data.email,
+        interests: data.interests
+      }
+    })
   }
 
   async list(): Promise<User[]> {
-    try {
-      const usersFound = await this.prismaClientAdapter.prismaClient.user.findMany({
-        orderBy: {
-          createdAt: 'desc'
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          interests: true,
-          createdAt: true,
-          updatedAt: true
-        },
-      })
+    const usersFound = await this.prismaClientAdapter.prismaClient.user.findMany({
+      orderBy: {
+        createdAt: 'desc'
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        interests: true,
+        createdAt: true,
+        updatedAt: true
+      },
+    })
 
-      const users: User[] = [];
-      for (const data of usersFound) {
-        users.push(new User(
-          data.id,
-          data.name,
-          data.email,
-          data.interests,
-          undefined,
-          data.createdAt,
-          data.updatedAt
-        ));
-      }
-      return users;
-    } finally {
-      this.prismaClientAdapter.close
+    const users: User[] = [];
+    for (const data of usersFound) {
+      users.push(new User(
+        data.id,
+        data.name,
+        data.email,
+        data.interests,
+        undefined,
+        data.createdAt,
+        data.updatedAt
+      ));
     }
+    return users;
   }
 
   async get(where: UserWhereUniqueInput): Promise<User | null> {
@@ -90,7 +82,6 @@ export default class UserRepositoryDatabase implements UserRepository {
     return userFound ? true : false
   }
 
-
   async update(params: { where: UserWhereUniqueInput, data: UserUpdateInput }): Promise<void> {
     const { where, data } = params
     await this.prismaClientAdapter.prismaClient.user.update({
@@ -104,4 +95,5 @@ export default class UserRepositoryDatabase implements UserRepository {
       where
     })
   }
+
 }
