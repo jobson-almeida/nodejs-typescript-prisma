@@ -1,5 +1,5 @@
 import Post from "@/domain/entities/post"
-import PostRepository from "@/domain/repository/post-repository"
+import PostRepository, { PostUpdateInput, PostWhereUniqueInput } from "@/domain/repository/post-repository"
 import PrismaClientAdapter from "@/infra/database/prisma-client-adapter"
 
 export default class PostRepositoryDatabase implements PostRepository {
@@ -42,7 +42,7 @@ export default class PostRepositoryDatabase implements PostRepository {
     return posts
   }
 
-  async get(where: { id: string }): Promise<Post | null> {
+  async get(where: PostWhereUniqueInput): Promise<Post | null> {
     const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
       where,
       include: {
@@ -61,14 +61,14 @@ export default class PostRepositoryDatabase implements PostRepository {
     return null
   }
 
-  async check(where: { id: string }): Promise<boolean> {
+  async check(where: PostWhereUniqueInput): Promise<boolean> {
     const postFound = await this.prismaClientAdapter.prismaClient.post.findUnique({
       where
     })
     return postFound ? true : false
   }
 
-  async update(params: { where: { id: string }, data: { text: string, authorId: string } }): Promise<void> {
+  async update(params: { where: PostWhereUniqueInput, data: PostUpdateInput }): Promise<void> {
     const { where, data } = params
     await this.prismaClientAdapter.prismaClient.post.update({
       where,
@@ -76,7 +76,7 @@ export default class PostRepositoryDatabase implements PostRepository {
     })
   }
 
-  async delete(where: { id: string }): Promise<void> {
+  async delete(where: PostWhereUniqueInput): Promise<void> {
     await this.prismaClientAdapter.prismaClient.post.delete({
       where
     })
