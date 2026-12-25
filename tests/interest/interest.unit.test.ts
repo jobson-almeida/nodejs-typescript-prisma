@@ -3,8 +3,8 @@ import Interest from "@/domain/entities/interest"
 import { randomUUID } from "crypto"
 import { describe, test, expect } from "vitest"
 
-describe("Interest unit", () => {
-  test("Should create interest unit", () => {
+describe("Interest entity", () => {
+  test("creates an interest", () => {
     const input = {
       name: `interest${randomUUID().replaceAll("-", "")}`,
       active: true
@@ -18,7 +18,7 @@ describe("Interest unit", () => {
     expect(interest.updatedAt).toBeUndefined()
   })
 
-  test("Should not create interest unit with empty name", () => {
+  test("rejects an interest with an empty name", () => {
     const input = {
       name: "",
       active: true
@@ -26,7 +26,7 @@ describe("Interest unit", () => {
     expect(() => Interest.create(input.name, input.active)).toThrow(new InvalidObjectError("Invalid name field content: review name format"))
   })
 
-  test("Should not create interest unit with double space in name", () => {
+  test("rejects an interest name containing double spaces", () => {
     const input = {
       name: "new  interest",
       active: true
