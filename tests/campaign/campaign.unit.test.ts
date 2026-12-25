@@ -5,7 +5,7 @@ import InvalidUUIDError from "@/domain/entities/errors/invalid-uuid"
 import { randomUUID } from "crypto"
 import { describe, test, expect } from "vitest"
 
-describe("Campaign unit", () => {
+describe("Campaign entity", () => {
   const now = new Date(Date.now())
   const numberOfMlSeconds = now.getTime();
   const addMlSeconds = (1 * 60) * 1000;
@@ -15,7 +15,7 @@ describe("Campaign unit", () => {
   let text = ""
   let interests: string[] = []
 
-  test("Should create campaign unit", () => {
+  test("creates a campaign", () => {
     const input = {
       name: `name${randomUUID().replaceAll("-", "")}`,
       text: `text${randomUUID().replaceAll("-", "")}`,
@@ -41,7 +41,7 @@ describe("Campaign unit", () => {
     expect(campaign.updatedAt).toBeUndefined()
   })
 
-  test("Should not create campaign unit without valid name", () => {
+  test("rejects a campaign with an empty name", () => {
     const input = {
       name: "",
       text: `text${randomUUID().replaceAll("-", "")}`,
@@ -54,7 +54,7 @@ describe("Campaign unit", () => {
     expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidObjectError("Invalid name field content: set a name"))
   })
 
-  test("Should not create campaign unit without valid text", () => {
+  test("rejects a campaign with empty text", () => {
     const input = {
       name: `name${randomUUID().replaceAll("-", "")}`,
       text: "",
@@ -67,7 +67,7 @@ describe("Campaign unit", () => {
     expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidObjectError("Invalid text field content: set a text"))
   })
 
-  test("Should not create campaign unit without valid interest id format", () => {
+  test("rejects a campaign with an invalid interest id", () => {
     const input = {
       name: `name${randomUUID()}.replaceAll("-", "")`,
       text: `text${randomUUID()}.replaceAll("-", "")`,
@@ -80,7 +80,7 @@ describe("Campaign unit", () => {
     expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidUUIDError("Invalid interest id"))
   })
 
-  test("Should not create campaign unit without valid date range", () => {
+  test("rejects a campaign with an invalid date range", () => {
     const input = {
       name: `name${randomUUID()}.replaceAll("-", "")`,
       text: `text${randomUUID()}.replaceAll("-", "")`,
@@ -93,7 +93,7 @@ describe("Campaign unit", () => {
     expect(() => Campaign.create(input.name, input.text, input.interests, input.startTime, input.endTime, input.status)).toThrow(new InvalidDateRangeError())
   })
 
-  test("Should update campaign", () => {
+  test("updates a campaign", () => {
     const input = {
       name: `name${randomUUID().replaceAll("-", "")}`,
       text: `text${randomUUID().replaceAll("-", "")}`,
