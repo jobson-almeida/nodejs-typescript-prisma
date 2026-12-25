@@ -4,12 +4,12 @@ import Post from "@/domain/entities/post";
 import { randomUUID } from "crypto";
 import { describe, expect, test } from "vitest";
 
-describe("Post unit", () => {
+describe("Post entity", () => {
     let text = ""
     let authorId = ""
     let post: Post
 
-    test("Should create post", () => {
+    test("creates a post", () => {
         const input = {
             text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: `${randomUUID()}`
@@ -25,7 +25,7 @@ describe("Post unit", () => {
         expect(input.authorId).toEqual(post.authorId)
     })
 
-    test("Should update post", () => {
+    test("updates a post", () => {
         const input = {
             text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: `${randomUUID()}`
@@ -36,7 +36,7 @@ describe("Post unit", () => {
         expect(input.authorId).not.toEqual(authorId)
     })
 
-    test("Should not create post from empty text", () => {
+    test("rejects a post with empty text", () => {
         const input = {
             text: "",
             authorId: `${randomUUID()}`
@@ -45,7 +45,7 @@ describe("Post unit", () => {
         expect(() => Post.create(input.text, input.authorId)).toThrow(new InvalidObjectError("Invalid text field content: set a text"))
     })
 
-    test("Should not create post from empty authorId", () => {
+    test("rejects a post with an empty author id", () => {
         const input = {
             text: `text ${randomUUID().replaceAll("-", "")}`,
             authorId: ""
