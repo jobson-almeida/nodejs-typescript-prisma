@@ -2,13 +2,14 @@ import axios from "axios"
 import { randomUUID } from "crypto";
 import { describe, test, expect } from "vitest"
 
-describe("API test using axios", () => {
+describe("Interest API", () => {
+  const apiUrl = "http://localhost:4000"
   let id = ""
   let unique = ""
 
-  test('Should create an interest', async () => {
+  test("creates a new interest", async () => {
     const response = await axios({
-      url: "http://localhost:4000/interests/",
+      url: `${apiUrl}/interests/`,
       method: "post",
       data: {
         name: `name${randomUUID().replaceAll("-", "")}`,
@@ -21,9 +22,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(201)
   });
 
-  test('Should get interests', async () => {
+  test("lists interests", async () => {
     const response = await axios({
-      url: "http://localhost:4000/interests/",
+      url: `${apiUrl}/interests/`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -35,14 +36,13 @@ describe("API test using axios", () => {
     unique = interest.name
 
     expect(response).not.toBeNull()
-    //expect(response.data).toHaveLength(1)
     expect(interest.active).toBeTruthy()
     expect(response.status).toBe(200)
   });
 
-  test('Should get an interest from id', async () => {
+  test("gets an interest by id", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/${id}`,
+      url: `${apiUrl}/interests/${id}`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -52,9 +52,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(200)
   });
 
-  test('Should not get an interest from invalid uuid id', async () => {
+  test("rejects an invalid uuid id", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/1`,
+      url: `${apiUrl}/interests/1`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -64,9 +64,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(400)
   });
 
-  test('Should not get an interest from id not exist', async () => {
+  test("returns not found for an unknown id", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/97572471-d052-4488-8a53-0ebc62d5a649`,
+      url: `${apiUrl}/interests/97572471-d052-4488-8a53-0ebc62d5a649`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -76,9 +76,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(404)
   });
 
-  test('Should get an interest from name', async () => {
+  test("gets an interest by name", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/${unique}`,
+      url: `${apiUrl}/interests/${unique}`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -88,9 +88,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(200)
   });
 
-  test('Should not get an interest from invalid name', async () => {
+  test("rejects an invalid name", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/new  interest`,
+      url: `${apiUrl}/interests/new  interest`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -100,9 +100,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(400)
   });
 
-  test('Should not get an interest from name', async () => {
+  test("returns not found for an unknown name", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/other interest`,
+      url: `${apiUrl}/interests/other interest`,
       method: "get",
       responseType: "json",
       validateStatus: function (status) {
@@ -112,9 +112,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(404)
   });
 
-  test('Should update an interest', async () => {
+  test("updates an interest", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/${id}`,
+      url: `${apiUrl}/interests/${id}`,
       method: "put",
       data: {
         name: `name${randomUUID().replaceAll("-", "")}`,
@@ -127,9 +127,9 @@ describe("API test using axios", () => {
     expect(response.status).toBe(204)
   });
 
-  test('Should delete an interest from id', async () => {
+  test("deletes an interest by id", async () => {
     const response = await axios({
-      url: `http://localhost:4000/interests/${id}`,
+      url: `${apiUrl}/interests/${id}`,
       method: "delete",
       responseType: "json",
       validateStatus: function (status) {
