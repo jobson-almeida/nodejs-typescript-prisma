@@ -14,6 +14,49 @@ describe("Campaign interestRepository integration", () => {
     let interestRepository: InterestRepositoryDatabase
     let campaignRepository: CampaignRepositoryDatabase
 
+    async function createInterest() {
+        const interest = Interest.create(
+            `name ${randomUUID().replaceAll("-", "")}`,
+            true,
+        )
+        await interestRepository.save(interest)
+        return interest
+    }
+
+    async function createCampaign(interests: Interest[]) {
+        const startTime = new Date()
+        const endTime = new Date(startTime.getTime() + 60_000)
+
+        const campaign = Campaign.create(
+            `name ${randomUUID().replaceAll("-", "")}`,
+            `text ${randomUUID().replaceAll("-", "")}`,
+            interests.map(({ id }) => id),
+            startTime,
+            endTime,
+            true,
+        )
+
+        await campaignRepository.save(campaign)
+        return campaign
+    }
+
+    async function updateCampaign(id: string, interests: Interest[]) {
+        const startTime = new Date()
+        const endTime = new Date(startTime.getTime() + 60_000)
+
+        const campaign = {
+            name: `name ${randomUUID().replaceAll("-", "")}`,
+            text: `text ${randomUUID().replaceAll("-", "")}`,
+            interests: interests.map(({ id }) => id),
+            startTime,
+            endTime,
+            status: true
+        }
+
+        await campaignRepository.update({ where: { id }, data: campaign })
+        return campaign
+    }
+
     beforeAll(async () => {
         container = await new PostgreSqlContainer("postgres:17-alpine")
             .withDatabase("campaign_test")
@@ -44,109 +87,68 @@ describe("Campaign interestRepository integration", () => {
         await container?.stop()
     })
 
-    test("saves and lists an campaign", async () => {
-        const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
-        await interestRepository.save(interest)
-
+    test("saves and lists a campaign", async () => {
+        const newInterest = await createInterest()
         const interests = await interestRepository.list()
+        const [interest] = interests
         expect(interests).toHaveLength(1)
-        expect(interests[0].id).toBe(interest.id)
+        expect(interest.id).toBe(newInterest.id)
 
-        const now = new Date(Date.now())
-        const numberOfMlSeconds = now.getTime();
-        const addMlSeconds = (1 * 60) * 1000;
-        const after = new Date(numberOfMlSeconds + addMlSeconds);
-        const newName = `name ${randomUUID().replaceAll("-", "")}`
-        const newText = `text ${randomUUID().replaceAll("-", "")}`
+        const newCampaign = await createCampaign(interests)
+        const campaigns = await campaignRepository.list()
+        const [campaign] = campaigns
 
-        const newCampaign = Campaign.create(newName, newText, [`${interest.id}`], now, after, true)
-        await campaignRepository.save(newCampaign)
-
-        const campaignsFound = await campaignRepository.list()
-        const [campaign] = campaignsFound
-
-        expect(campaignsFound).not.toBeNull()
-        expect(campaignsFound).toHaveLength(1)
+        expect(campaigns).not.toBeNull()
+        expect(campaigns).toHaveLength(1)
         expect(campaign.id).not.toBeUndefined();
-        expect(newName).toBe(campaign.name);
-        expect(newText).toBe(campaign.text);
+        expect(campaign.name).toBe(newCampaign.name);
+        expect(campaign.text).toBe(newCampaign.text);
         expect(campaign.interests).toBeInstanceOf(Array);
+        expect(campaign.interests[0]).toBe(newCampaign.interests[0]);
         expect(campaign.createdAt).not.toBeUndefined()
         expect(campaign.updatedAt).not.toBeUndefined()
     })
 
-    test('Should get campaign from id', async () => {
-        const interest = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
-        await interestRepository.save(interest)
-
-        const now = new Date(Date.now())
-        const numberOfMlSeconds = now.getTime();
-        const addMlSeconds = (1 * 60) * 1000;
-        const after = new Date(numberOfMlSeconds + addMlSeconds);
-        const newName = `name ${randomUUID().replaceAll("-", "")}`
-        const newText = `text ${randomUUID().replaceAll("-", "")}`
-
-        const campaign = Campaign.create(newName, newText, [`${interest.id}`], now, after, true)
-        await campaignRepository.save(campaign)
-
+    test("gets a campaign by id", async () => {
+        const interest = await createInterest()
+        const campaign = await createCampaign([interest])
         const { id, name, text, interests, status } = campaign
+        const campaignFound = await campaignRepository.get({ id })
+        const interestFound = await interestRepository.get({ id: interests[0] })
 
         expect(await campaignRepository.check({ id })).toBe(true)
         expect(await interestRepository.check({ id: interests[0] })).toBe(true)
-        expect(await campaignRepository.get({ id })).not.toBeNull()
-        expect(await interestRepository.get({ id: interests[0] })).not.toBeNull()
-        expect((await campaignRepository.get({ id }))?.id).toBe(id)
-        expect((await interestRepository.get({ id: interests[0] }))?.id).toBe(interest.id)
-        expect((await campaignRepository.get({ id }))?.name).toBe(name)
-        expect((await campaignRepository.get({ id }))?.text).toBe(text)
-        expect((await campaignRepository.get({ id }))?.status).toBe(status)
+        expect(campaignFound).not.toBeNull()
+        expect(interestFound).not.toBeNull()
+        expect(campaignFound?.id).toBe(id)
+        expect(interestFound?.id).toBe(interest.id)
+        expect(campaignFound?.name).toBe(name)
+        expect(campaignFound?.text).toBe(text)
+        expect(campaignFound?.status).toBe(status)
     })
 
-    test('Should not get campaign from invalid id', async () => {
+    test("returns null for an invalid campaign id", async () => {
         expect(await campaignRepository.get({ id: "1" })).toBeNull()
     })
 
-    test('Should not get campaign from id', async () => {
+    test("returns null for a random campaign id", async () => {
         expect(await campaignRepository.get({ id: randomUUID() })).toBeNull()
     })
 
-    test('It should update an campaign', async () => {
-        const interest_1 = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
-        await interestRepository.save(interest_1)
-        const interest_2 = Interest.create(`name ${randomUUID().replaceAll("-", "")}`, true)
-        await interestRepository.save(interest_2)
+    test("updates a campaign", async () => {
+        const originalInterest = await createInterest()
+        const campaign = await createCampaign([originalInterest])
 
-        let startTime = new Date(Date.now())
-        let numberOfMlSeconds = startTime.getTime();
-        const addMlSeconds = (1 * 60) * 1000;
-        let endTime = new Date(numberOfMlSeconds + addMlSeconds);
-        const oldName = `name ${randomUUID().replaceAll("-", "")}`
-        const oldText = `text ${randomUUID().replaceAll("-", "")}`
+        const updatedInterest = await createInterest()
+        const newCampaign = await updateCampaign(campaign.id, [updatedInterest])
 
-        const campaign = Campaign.create(oldName, oldText, [`${interest_1.id}`], startTime, endTime, true)
-        await campaignRepository.save(campaign)
-
-        startTime = new Date(Date.now())
-        numberOfMlSeconds = startTime.getTime();
-        endTime = new Date(numberOfMlSeconds + addMlSeconds);
-
-        const newCampaign = {
-            name: `name ${randomUUID().replaceAll("-", "")}`,
-            text: `text ${randomUUID().replaceAll("-", "")}`,
-            interests: [`${interest_2.id}`],
-            startTime,
-            endTime,
-            status: true
-        }
-
-        await campaignRepository.update({ where: { id: campaign.id }, data: newCampaign })
         const updatedCampaign = await campaignRepository.get({ id: campaign.id })
-        expect(campaign.name).not.toEqual(updatedCampaign?.id)
-        expect(campaign.text).not.toEqual(updatedCampaign?.text);
-        expect(campaign.interests).not.toEqual(updatedCampaign?.interests);
-        expect(campaign.startTime).not.toEqual(updatedCampaign?.startTime);
-        expect(campaign.endTime).not.toEqual(updatedCampaign?.endTime);
-        expect(campaign.updatedAt).not.toEqual(updatedCampaign?.updatedAt);
+        expect(updatedCampaign?.name).toEqual(newCampaign.name)
+        expect(updatedCampaign?.text).toEqual(newCampaign.text);
+        expect(updatedCampaign?.interests).toEqual(newCampaign.interests);
+        expect(updatedCampaign?.startTime).toEqual(newCampaign.startTime);
+        expect(updatedCampaign?.endTime).toEqual(newCampaign.endTime);
+        expect(updatedCampaign?.updatedAt).not.toEqual(campaign.updatedAt);
     })
 
 })

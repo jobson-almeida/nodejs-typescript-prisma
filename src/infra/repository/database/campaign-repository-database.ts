@@ -78,15 +78,11 @@ export default class CampaignRepositoryDatabase implements CampaignRepository {
 
   //async update(params: { where: { id: string }, data: Prisma.CampaignUpdateInput }): Promise<void> {
   async update(params: { where: { id: string }, data: CampaignUpdateInput }): Promise<void> {
-    try {
-      const { where, data } = params
-      await this.prismaClientAdapter.prismaClient.campaign.update({
-        where,
-        data
-      })
-    } finally {
-      this.prismaClientAdapter.close
-    }
+    const { where, data } = params
+    await this.prismaClientAdapter.prismaClient.campaign.update({
+      where,
+      data
+    })
   }
 
   async delete(where: { id: string }): Promise<void> {

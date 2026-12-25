@@ -9,6 +9,8 @@ export type CampaignUpdateInput = {
   name?: string,
   text?: string,
   interests?: string[],
+  startTime?: Date,
+  endTime?: Date,
   status?: boolean
 }
 
