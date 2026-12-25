@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 
-describe("API test using axios", () => {
+describe("User API", () => {
     let id = ""
     let name = ""
     const email = `user_${randomUUID().replaceAll("-", "")}@email.com`
@@ -37,7 +37,7 @@ describe("API test using axios", () => {
         }
     })
 
-    test('Should create an user', async () => {
+    test("creates a new user", async () => {
         const response = await axios({
             url: "http://localhost:4000/users/",
             method: "post",
@@ -53,7 +53,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(201)
     });
 
-    test('Should get users', async () => {
+    test("lists users", async () => {
         const response = await axios({
             url: "http://localhost:4000/users/",
             method: "get",
@@ -69,7 +69,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(200)
     })
 
-    test('Should get an user from id', async () => {
+    test("gets a user by id", async () => {
         const response = await axios({
             url: `http://localhost:4000/users/${id}`,
             method: "get",
@@ -81,7 +81,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(200)
     })
 
-    test('Should not get user from id', async () => {
+    test("returns not found for an unknown user id", async () => {
         const response = await axios({
             url: `http://localhost:4000/users/${randomUUID()}`,
             method: "get",
@@ -93,7 +93,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(404)
     })
 
-    test('Should get an user from email', async () => {
+    test("gets a user by email", async () => {
         const response = await axios({
             url: `http://localhost:4000/users/${email}`,
             method: "get",
@@ -105,7 +105,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(200)
     })
 
-    test('Should update an user', async () => {
+    test("updates a user", async () => {
         const response = await axios({
             url: `http://localhost:4000/users/${id}`,
             method: "put",
@@ -121,7 +121,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(204)
     });
 
-    test('Should delete an user from id', async () => {
+    test("deletes a user by id", async () => {
         const responseUser = await axios({
             url: `http://localhost:4000/users/${id}`,
             method: "delete",
@@ -133,7 +133,7 @@ describe("API test using axios", () => {
         expect(responseUser.status).toBe(204)
     });
 
-    test('Should not delete an user from id', async () => {
+    test("rejects deletion with an invalid user id", async () => {
         const response = await axios({
             url: 'http://localhost:4000/users/1',
             method: "delete",
