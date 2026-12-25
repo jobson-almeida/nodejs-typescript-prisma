@@ -2,7 +2,6 @@ import axios from "axios"
 import { randomUUID } from "crypto"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-const apiUrl = "http://localhost:4000"
 
 type CampaignResponse = {
   id: string
@@ -15,6 +14,7 @@ type CampaignResponse = {
 }
 
 describe("Campaign API", () => {
+  const apiUrl = "http://localhost:4000"
   let campaignId = ""
   let interestId = ""
 

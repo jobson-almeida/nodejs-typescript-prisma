@@ -2,7 +2,7 @@ import axios from "axios"
 import { randomUUID } from "crypto"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-describe("API test using axios", () => {
+describe("Post API", () => {
     const apiUrl = "http://localhost:4000"
     let id = ""
     let text = `text${randomUUID().replaceAll("-", "")}`
@@ -45,7 +45,7 @@ describe("API test using axios", () => {
         authorId = idUser
     })
 
-    test('Should create an post', async () => {
+    test("creates a new post", async () => {
         const response = await axios.post(`${apiUrl}/posts/`, { text, authorId })
         expect(response.status).toBe(201)
 
@@ -57,7 +57,7 @@ describe("API test using axios", () => {
         id = createdPost.id
     });
 
-    test('Should not create an post from invalid or non-existent author id', async () => {
+    test("returns not found when the author id does not exist", async () => {
         const response = await axios({
             url: `${apiUrl}/posts/`,
             method: "post",
@@ -72,7 +72,7 @@ describe("API test using axios", () => {
         expect(response.status).toBe(404)
     });
 
-    test('Should not create an post from invalid format name', async () => {
+    test("rejects a post with empty text", async () => {
         const response = await axios({
             url: `${apiUrl}/posts/`,
             method: "post",
@@ -87,18 +87,18 @@ describe("API test using axios", () => {
         expect(response.status).toBe(400)
     });
 
-    test('Should get posts', async () => {
+    test("lists posts", async () => {
         const response = await axios.get(`${apiUrl}/posts/`)
         expect(response.status).toBe(200)
         expect(response.data.some((post: { id: string }) => post.id === id)).toBe(true)
     });
 
-    test('Should get post from id', async () => {
+    test("gets a post by id", async () => {
         const response = await axios.get(`${apiUrl}/posts/${id}`)
         expect(response.status).toBe(200)
     });
 
-    test('Should not get post from non-existent id', async () => {
+    test("returns not found for an unknown post id", async () => {
         const response = await axios({
             url: `${apiUrl}/posts/${randomUUID()}`,
             method: "get",
@@ -110,12 +110,12 @@ describe("API test using axios", () => {
         expect(response.status).toBe(404)
     });
 
-    test('Should delete post from id', async () => {
+    test("deletes a post by id", async () => {
         const response = await axios.delete(`${apiUrl}/posts/${id}`)
         expect(response.status).toBe(204)
     });
 
-    test('Should not delete post from non-existent id', async () => {
+    test("returns not found when deleting an unknown post id", async () => {
         const response = await axios({
             url: `${apiUrl}/posts/${randomUUID()}`,
             method: "delete",
