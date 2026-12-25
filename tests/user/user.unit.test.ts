@@ -7,12 +7,12 @@ import { describe, expect, test } from "vitest";
 import CheckParams from "@/infra/controller/check-params";
 
 
-describe("User unit", () => {
+describe("User entity", () => {
    let user: User
    let name = ""
    let email = ""
 
-   test("Should create user", () => {
+   test("creates a user", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `user@email.com`,
@@ -30,7 +30,7 @@ describe("User unit", () => {
       expect(input.interests).toHaveLength(1)
    })
 
-   test("Should update user", () => {
+   test("updates a user", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `another@email.com`,
@@ -42,7 +42,7 @@ describe("User unit", () => {
       expect(input.email).not.toEqual(email)
    })
 
-   test("Should not update user", () => {
+   test("rejects an invalid email when creating a user", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `anotheremail.com`,
@@ -52,7 +52,7 @@ describe("User unit", () => {
       expect(() => User.create(input.name, input.email, input.interests)).toThrow(new InvalidEmailError())
    })
 
-   test("Should not create user from invalid name", () => {
+   test("rejects a user with an empty name", () => {
       const input = {
          name: "",
          email: `user@email.com`,
@@ -62,7 +62,7 @@ describe("User unit", () => {
       expect(() => User.create(input.name, input.email, input.interests)).toThrow(new InvalidObjectError("Invalid name field content: set a name"))
    })
 
-   test("Should not create user from invalid email", () => {
+   test("rejects a user with an invalid email", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `user@emailcom`,
@@ -72,7 +72,7 @@ describe("User unit", () => {
       expect(() => User.create(input.name, input.email, input.interests)).toThrow(new InvalidEmailError())
    })
 
-   test("Should not create user from invalid interest", () => {
+   test("rejects a user with an invalid interest id", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `user@email.com`,
@@ -82,7 +82,7 @@ describe("User unit", () => {
       expect(() => User.create(input.name, input.email, input.interests)).toThrow(new InvalidUUIDError("Invalid interest id"))
    })
 
-   test("Should not create user from empty interest", () => {
+   test("rejects a user without interests", () => {
       const input = {
          name: `name${randomUUID().replaceAll("-", "")}`,
          email: `user@email.com`,
@@ -92,17 +92,17 @@ describe("User unit", () => {
       expect(() => User.create(input.name, input.email, input.interests)).toThrow(new InvalidUUIDError("Lack of interests"))
    })
 
-   test("Should not accept invalid UUID or email as user identifier", () => {
+   test("rejects an invalid uuid as a user id", () => {
       expect(() => CheckParams.validade("user", { id: "invalid id" })).toThrow(new InvalidUUIDError("Invalid user id"))
    })
 
-   test("Should identify UUID and email values passed as unique", () => {
+   test("identifies uuid and email values as user parameters", () => {
       const id = randomUUID()
       expect(CheckParams.validade("user", { unique: id })).toEqual({ id })
       expect(CheckParams.validade("user", { unique: "user@email.com" })).toEqual({ email: "user@email.com" })
    })
 
-   test("Should distinguish invalid email and invalid object identifiers", () => {
+   test("rejects invalid user and interest identifiers", () => {
       expect(() => CheckParams.validade("user", { unique: "user@email" })).toThrow(new InvalidEmailError())
       expect(() => CheckParams.validade("user", { unique: "" })).toThrow(new InvalidObjectError("Invalid parameter"))
       expect(() => CheckParams.validade("user", { name: "name." })).toThrow(new InvalidObjectError("Invalid user name"))
