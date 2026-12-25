@@ -29,7 +29,7 @@ export default class Campaign {
     if (!Util.validateDate(startTime)) throw new InvalidDateError()
     if (!Util.validateDate(endTime)) throw new InvalidDateError()
     if (endTime < startTime) throw new InvalidDateRangeError()
-    if (!Util.validateBoolean(status)) throw new InvalidObjectError("Invalid active field content: set true or false")
+    if (!Util.validateBoolean(status)) throw new InvalidObjectError("Invalid campaign status")
   }
 
   constructor(
