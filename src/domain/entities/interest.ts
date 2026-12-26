@@ -9,8 +9,8 @@ export default class Interest {
   updatedAt?: Date;
 
   private validate(name: string, active: boolean) {
-    if (!Util.validateString(name)) throw new InvalidObjectError("Invalid name field content: review name format")
-    if (!Util.validateBoolean(active)) throw new InvalidObjectError("Invalid active field content: set true or false")
+    if (!Util.validateString(name)) throw new InvalidObjectError("Invalid interest name")
+    if (!Util.validateBoolean(active)) throw new InvalidObjectError("invalid interest activation")
   }
 
   constructor(
