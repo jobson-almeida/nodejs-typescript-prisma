@@ -22,7 +22,7 @@ export default class User {
 
   private validate(name: string, email: string, interests: string[]) {
     if (!Util.validateString(name)) {
-      throw new InvalidObjectError("Invalid name field content: set a name")
+      throw new InvalidObjectError("Invalid user name")
     }
 
     if (!Util.validateEmail(email)) {
