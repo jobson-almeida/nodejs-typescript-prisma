@@ -21,7 +21,7 @@ export default class Post {
 
   private validate(text: string, authorId: string) {
     if (!Util.validateString(text.trim()))
-      throw new InvalidObjectError("Invalid text field content: set a text")
+      throw new InvalidObjectError("Invalid post text")
 
     if (!Util.validateUUID(authorId))
       throw new InvalidUUIDError("Invalid author id")
